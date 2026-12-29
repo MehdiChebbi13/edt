@@ -1,22 +1,22 @@
 import { json } from '@sveltejs/kit'
 import * as env from '$app/env/private'
-import { DUREE_SESSION_S, LONGUEUR_MIN, creerSession, definirMotDePasse, estBloque, motDePasseDefini, noterEchec, verifierMotDePasse } from '#lib/auth/auth.server.js'
+import { DUREE_SESSION_S, LONGUEUR_MIN, codeRequis, creerSession, definirMotDePasse, estBloque, motDePasseDefini, noterEchec, verifierCode, verifierMotDePasse } from '#lib/auth/auth.server.js'
 import { lireCorps } from '#lib/server/corps.js'
 
 export function GET() {
-  return json({ aDefinir: !motDePasseDefini(), longueurMin: LONGUEUR_MIN })
+  return json({ aDefinir: !motDePasseDefini(), longueurMin: LONGUEUR_MIN, codeRequis })
 }
 
 export async function POST({ request, cookies, getClientAddress }) {
   const ip = getClientAddress()
   if (estBloque(ip)) return new Response('Trop de tentatives, réessaie dans 15 minutes', { status: 429 })
-  const { motDePasse } = await lireCorps(request)
+  const { motDePasse, code } = await lireCorps(request)
   if (!motDePasseDefini()) {
     if (typeof motDePasse !== 'string' || motDePasse.length < LONGUEUR_MIN) return new Response(`Au moins ${LONGUEUR_MIN} caractères`, { status: 400 })
     definirMotDePasse(motDePasse)
-  } else if (!verifierMotDePasse(motDePasse)) {
+  } else if (!verifierMotDePasse(motDePasse) || !verifierCode(code)) {
     noterEchec(ip)
-    return new Response('Mot de passe incorrect', { status: 401 })
+    return new Response(codeRequis ? 'Mot de passe ou code incorrect' : 'Mot de passe incorrect', { status: 401 })
   }
   cookies.set('session', creerSession(), {
     path: '/',

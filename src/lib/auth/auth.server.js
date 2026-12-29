@@ -1,6 +1,8 @@
-import { createHash, randomBytes, scryptSync, timingSafeEqual } from 'node:crypto'
+import { createHash, randomBytes } from 'node:crypto'
 import * as env from '$app/env/private'
 import db from '#lib/server/db.js'
+import { hacherMotDePasse, motDePasseCorrect } from './motdepasse.js'
+import { decoderBase32, verifierTotp } from './totp.js'
 
 db.exec('CREATE TABLE IF NOT EXISTS sessions (jeton_hash TEXT PRIMARY KEY, expire_le INTEGER NOT NULL)')
 db.exec('CREATE INDEX IF NOT EXISTS sessions_expire_le ON sessions (expire_le)')
@@ -24,15 +26,23 @@ export function motDePasseDefini() {
 }
 
 export function definirMotDePasse(motDePasse) {
-  const sel = randomBytes(16).toString('hex')
-  db.prepare('INSERT INTO mot_de_passe (id, hash) VALUES (1, ?)').run(`${sel}:${scryptSync(motDePasse, sel, 64).toString('hex')}`)
+  db.prepare('INSERT INTO mot_de_passe (id, hash) VALUES (1, ?)').run(hacherMotDePasse(motDePasse))
 }
 
 export function verifierMotDePasse(motDePasse) {
-  const [sel, hash] = hashAttendu().split(':')
-  if (!sel || !hash || typeof motDePasse !== 'string') return false
-  const attendu = Buffer.from(hash, 'hex')
-  return timingSafeEqual(attendu, scryptSync(motDePasse, sel, attendu.length))
+  return motDePasseCorrect(motDePasse, hashAttendu())
+}
+
+export const codeRequis = Boolean(env.TOTP_SECRET)
+if (codeRequis) decoderBase32(env.TOTP_SECRET)
+let dernierPas = 0
+
+export function verifierCode(code) {
+  if (!codeRequis) return true
+  const pas = verifierTotp(env.TOTP_SECRET, code, Date.now(), dernierPas)
+  if (pas === null) return false
+  dernierPas = pas
+  return true
 }
 
 export function estBloque(ip) {

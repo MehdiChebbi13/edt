@@ -12,6 +12,7 @@ export const variables = defineEnvVars({
   FILIERE: optionnelle,
   MOT_DE_PASSE_HASH: optionnelle,
   NTFY_URL: optionnelle,
+  TOTP_SECRET: optionnelle,
   URL_ADE: optionnelle,
   URL_APP: optionnelle,
   URL_PRONOTE: optionnelle

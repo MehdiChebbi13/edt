@@ -3,13 +3,15 @@
 
   let motDePasse = $state('')
   let confirmation = $state('')
+  let code = $state('')
+  let codeRequis = $state(false)
   let erreur = $state('')
   let aDefinir = $state(false)
   let longueurMin = $state(8)
 
   onMount(async () => {
     const reponse = await fetch('/api/login')
-    if (reponse.ok) ({ aDefinir, longueurMin } = await reponse.json())
+    if (reponse.ok) ({ aDefinir, longueurMin, codeRequis } = await reponse.json())
   })
 
   async function connecter(e) {
@@ -21,7 +23,7 @@
     const reponse = await fetch('/api/login', {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ motDePasse })
+      body: JSON.stringify({ motDePasse, code })
     })
     if (reponse.ok) location.href = aDefinir ? '/reglages' : '/'
     else erreur = await reponse.text()
@@ -40,6 +42,9 @@
     {:else}
       <p class="info">Emploi du temps, partiels et notes</p>
       <input type="password" bind:value={motDePasse} placeholder="Mot de passe" autocomplete="current-password" required />
+      {#if codeRequis}
+        <input bind:value={code} placeholder="Code à 6 chiffres" aria-label="Code à 6 chiffres" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required />
+      {/if}
       <button class="bouton-principal">Se connecter</button>
     {/if}
     {#if erreur}<p class="erreur">{erreur}</p>{/if}
