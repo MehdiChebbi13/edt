@@ -1,0 +1,40 @@
+services:
+  # No "ports" here on purpose: only Caddy is reachable from outside.
+  edt:
+    image: ghcr.io/mehdichebbi13/edt:latest
+    restart: unless-stopped
+    init: true
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    mem_limit: 900m
+    env_file: .env
+    environment:
+      TZ: Europe/Paris
+      ORIGIN: https://${DOMAINE:?set DOMAINE in .env}
+      URL_APP: https://${DOMAINE}
+      MOT_DE_PASSE_HASH: ${MOT_DE_PASSE_HASH:?run scripts/secrets.js}
+      TOTP_SECRET: ${TOTP_SECRET:?run scripts/secrets.js}
+      ADDRESS_HEADER: X-Forwarded-For
+      XFF_DEPTH: "1"
+    volumes:
+      - donnees:/donnees
+
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      DOMAINE: ${DOMAINE}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+
+volumes:
+  donnees:
+  caddy_data:
+  caddy_config:
