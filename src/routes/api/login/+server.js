@@ -19,7 +19,7 @@ export async function POST({ request, cookies, getClientAddress }) {
     if (typeof motDePasse !== 'string' || motDePasse.length < LONGUEUR_MIN) return new Response(`Au moins ${LONGUEUR_MIN} caractères`, { status: 400 })
     definirMotDePasse(motDePasse)
   } else if (!motDePasseDefini()) {
-    return new Response('Application non configurée', { status: 503 })
+    return new Response('Application non configurée : renseigne MOT_DE_PASSE_HASH, ou COOKIE_SECURE=false en local', { status: 503 })
   } else if (!verifierMotDePasse(motDePasse) || !verifierCode(code)) {
     noterEchec(ip)
     return new Response(codeRequis ? 'Mot de passe ou code incorrect' : 'Mot de passe incorrect', { status: 401 })

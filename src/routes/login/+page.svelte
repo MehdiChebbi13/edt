@@ -43,7 +43,7 @@
       <p class="info">Emploi du temps, partiels et notes</p>
       <input type="password" bind:value={motDePasse} placeholder="Mot de passe" autocomplete="current-password" required />
       {#if codeRequis}
-        <input bind:value={code} placeholder="Code à 6 chiffres" aria-label="Code à 6 chiffres" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required />
+        <input bind:value={code} placeholder="Code à 6 chiffres" aria-label="Code à 6 chiffres" inputmode="numeric" autocomplete="one-time-code" pattern={'[0-9]{6}'} maxlength="6" required />
       {/if}
       <button class="bouton-principal">Se connecter</button>
     {/if}
