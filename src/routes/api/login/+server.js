@@ -9,8 +9,8 @@ export function GET() {
 
 export async function POST({ request, cookies, getClientAddress }) {
   const ip = getClientAddress()
-  if (estBloque(ip)) return new Response('Trop de tentatives, réessaie dans 15 minutes', { status: 429 })
   const { motDePasse, code } = await lireCorps(request)
+  if (estBloque(ip)) return new Response('Trop de tentatives, réessaie dans 15 minutes', { status: 429 })
   if (!motDePasseDefini()) {
     if (typeof motDePasse !== 'string' || motDePasse.length < LONGUEUR_MIN) return new Response(`Au moins ${LONGUEUR_MIN} caractères`, { status: 400 })
     definirMotDePasse(motDePasse)

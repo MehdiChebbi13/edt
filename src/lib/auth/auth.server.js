@@ -1,6 +1,7 @@
 import { createHash, randomBytes } from 'node:crypto'
 import * as env from '$app/env/private'
 import db from '#lib/server/db.js'
+import { creerLimiteur } from './limiteur.js'
 import { hacherMotDePasse, motDePasseCorrect } from './motdepasse.js'
 import { decoderBase32, verifierTotp } from './totp.js'
 
@@ -9,9 +10,7 @@ db.exec('CREATE INDEX IF NOT EXISTS sessions_expire_le ON sessions (expire_le)')
 db.exec('CREATE TABLE IF NOT EXISTS mot_de_passe (id INTEGER PRIMARY KEY CHECK (id = 1), hash TEXT NOT NULL)')
 
 export const DUREE_SESSION_S = 30 * 86400
-const ECHECS_MAX = 5
-const FENETRE_ECHECS = 15 * 60000
-const echecs = new Map()
+const limiteur = creerLimiteur({ parIp: 5, global: 50, fenetreMs: 15 * 60000 })
 
 const hacher = jeton => createHash('sha256').update(jeton).digest('hex')
 
@@ -46,13 +45,11 @@ export function verifierCode(code) {
 }
 
 export function estBloque(ip) {
-  const recents = (echecs.get(ip) ?? []).filter(t => t > Date.now() - FENETRE_ECHECS)
-  echecs.set(ip, recents)
-  return recents.length >= ECHECS_MAX
+  return limiteur.estBloque(ip, Date.now())
 }
 
 export function noterEchec(ip) {
-  echecs.set(ip, [...(echecs.get(ip) ?? []), Date.now()])
+  limiteur.noterEchec(ip, Date.now())
 }
 
 export function creerSession() {
