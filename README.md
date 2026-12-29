@@ -51,6 +51,7 @@ In your phone's browser, **Add to Home Screen** installs it like an app.
 ## Development
 
 ```sh
+cp .env.example .env
 npm install
 npm run dev
 ```
