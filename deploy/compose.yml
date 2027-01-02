@@ -21,8 +21,11 @@ services:
       ADDRESS_HEADER: X-Forwarded-For
       XFF_DEPTH: "1"
       COOKIE_SECURE: "true"
+      CHEMIN_PONT: /pont/bridge.sock
     volumes:
       - donnees:/donnees
+      # The folder, not the socket itself: the bridge makes a new socket each time it starts.
+      - ${DOSSIER_PONT:-/home/ubuntu/vault-bridge/run}:/pont:ro
 
   caddy:
     image: caddy:2

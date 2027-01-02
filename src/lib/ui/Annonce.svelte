@@ -19,7 +19,7 @@
 </div>
 
 <style>
-  .zone { position: relative; z-index: 45; height: 0; }
+  .zone { position: relative; z-index: 30; height: 0; }
   .annonce {
     position: absolute;
     left: 12px;

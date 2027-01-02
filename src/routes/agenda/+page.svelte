@@ -212,9 +212,9 @@
   }
 
   let mois = $derived.by(() => {
-    if (vueMois) return moisAffiche.toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' })
+    const format = date => date.toLocaleDateString('fr-FR', { month: 'long', ...(date.getFullYear() !== new Date().getFullYear() && { year: 'numeric' }) })
+    if (vueMois) return format(moisAffiche)
     const fin = ajouterJours(debut, joursAffiches - 1)
-    const format = date => date.toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' })
     if (format(debut) === format(fin)) return format(debut)
     if (debut.getFullYear() === fin.getFullYear()) return `${debut.toLocaleDateString('fr-FR', { month: 'long' })} – ${format(fin)}`
     return `${format(debut)} – ${format(fin)}`

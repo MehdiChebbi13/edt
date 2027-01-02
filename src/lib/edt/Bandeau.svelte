@@ -62,14 +62,14 @@
     gap: 10px;
     align-items: center;
     justify-content: flex-start;
-    min-height: 44px;
+    min-height: 48px;
     padding: 5px 10px 5px 10px;
     border-radius: 0;
     background: transparent;
     font-weight: 400;
     text-align: left;
   }
-  .ligne + .ligne { border-top: 1px solid var(--bordure); min-height: 40px; }
+  .ligne + .ligne { border-top: 1px solid var(--bordure); }
   .barre { align-self: stretch; width: 4px; border-radius: 2px; background: var(--couleur); }
   .texte { flex: 1; min-width: 0; display: flex; flex-direction: column; }
   .quand {

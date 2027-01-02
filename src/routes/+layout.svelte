@@ -59,7 +59,7 @@
 
 <div class="app" class:avec-nav={connecte}>
   {#if navigating.to}<div class="chargement" role="progressbar" aria-label="Chargement"></div>{/if}
-  <main>
+  <main class:etroit={page.url.pathname !== '/agenda'}>
     {@render children()}
   </main>
 
@@ -139,6 +139,7 @@
   @media (min-width: 900px) {
     .avec-nav { display: grid; grid-template-columns: 96px 1fr; }
     .avec-nav main { grid-column: 2; grid-row: 1; height: 100dvh; padding: 16px 32px; }
+    .avec-nav main.etroit { padding-inline: max(32px, calc((100% - 720px) / 2)); }
     .avec-nav :global(.zone[role='status']) { grid-column: 2; grid-row: 1; align-self: end; }
     nav {
       grid-column: 1;

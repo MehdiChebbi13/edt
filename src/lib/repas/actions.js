@@ -26,7 +26,7 @@ async function annulerAjout(date, repas) {
 export async function ajouterRepas(date, corps) {
   const { day, n, synced } = await api('/api/repas', { methode: 'POST', corps: { ...(date && { date }), ...corps } })
   const repas = day.meals.find(m => m.n === n)
-  await fini(`${repas?.name ?? 'Repas'} ajouté`, synced, repas && { libelle: 'Annuler', faire: () => annulerAjout(day.date, repas) })
+  await fini(`Ajouté : ${repas?.name ?? 'repas'}`, synced, repas && { libelle: 'Annuler', faire: () => annulerAjout(day.date, repas) })
 }
 
 export async function corrigerRepas(date, repas, changements) {

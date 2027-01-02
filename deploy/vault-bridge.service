@@ -1,0 +1,18 @@
+[Unit]
+Description=Bridge between the web app and the Obsidian vault
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=@USER@
+ExecStart=/usr/bin/python3 @HOME@/vault-bridge/vault_bridge.py
+Restart=on-failure
+RestartSec=5
+MemoryMax=300M
+NoNewPrivileges=yes
+ProtectSystem=strict
+ReadWritePaths=@HOME@
+PrivateTmp=yes
+
+[Install]
+WantedBy=multi-user.target

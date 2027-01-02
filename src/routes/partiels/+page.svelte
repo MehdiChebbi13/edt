@@ -128,7 +128,7 @@
 
 <OngletsEtudes />
 <header class="titre-page">
-  <h1>Partiels</h1>
+  <h1>Examens</h1>
 </header>
 
 {#if prochaine}

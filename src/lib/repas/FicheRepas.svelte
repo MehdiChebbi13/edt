@@ -62,7 +62,7 @@
   header { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 14px; }
   h2 { font-size: 20px; font-weight: 800; overflow-wrap: anywhere; }
   h2::first-letter { text-transform: uppercase; }
-  img { display: block; width: 100%; max-height: 60dvh; margin-bottom: 16px; border-radius: var(--rayon); background: var(--surface-2); object-fit: contain; }
+  img { display: block; width: 100%; max-height: 42dvh; margin-bottom: 16px; border-radius: var(--rayon); background: var(--surface-2); object-fit: contain; }
   .message-erreur { margin: 12px 0 0; }
   .bouton-danger { width: 100%; min-height: 48px; margin-top: 10px; }
 </style>
