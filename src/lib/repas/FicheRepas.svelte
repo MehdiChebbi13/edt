@@ -13,6 +13,7 @@
 
   let erreur = $state('')
   let occupe = $state(false)
+  let entiere = $state(false)
   let envoi = $state(false)
   let parti = false
   let bloque = $derived(occupe || envoi)
@@ -60,17 +61,27 @@
     <h2>{repas.name}</h2>
     <button type="button" class="bouton-icone" onclick={fermer} disabled={bloque} aria-label="Fermer"><Icone nom="fermer" /></button>
   </header>
-  {#if repas.photo}<img src="/api/repas/photos/{repas.photo}" alt="Photo du repas" />{/if}
-  <SaisieRepas valeurs={repas} libelle="Enregistrer" onenvoyer={corriger} bind:occupe={envoi} />
+  {#if repas.photo}
+    <button type="button" class="photo" class:entiere onclick={() => (entiere = !entiere)} aria-label={entiere ? 'Réduire la photo' : 'Voir la photo entière'}>
+      <img src="/api/repas/photos/{repas.photo}" alt="Photo du repas" />
+    </button>
+  {/if}
+  <SaisieRepas valeurs={repas} libelle="Enregistrer" onenvoyer={corriger} bind:occupe={envoi}>
+    {#snippet secondaire()}
+      <button type="button" class="supprimer" onclick={supprimer} disabled={bloque} aria-label="Retirer ce repas"><Icone nom="poubelle" taille={23} epaisseur={1.9} /></button>
+    {/snippet}
+  </SaisieRepas>
   {#if erreur}<p class="message-erreur" role="alert"><Icone nom="attention" taille={18} />{erreur}</p>{/if}
-  <button class="bouton-danger" onclick={supprimer} disabled={bloque}><Icone nom="poubelle" taille={18} />{occupe ? 'Suppression…' : 'Retirer ce repas'}</button>
 </div>
 
 <style>
-  header { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 14px; }
-  h2 { font-size: 20px; font-weight: 800; overflow-wrap: anywhere; }
+  header { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
+  h2 { font-size: 26px; font-weight: 700; letter-spacing: -0.015em; overflow-wrap: anywhere; }
   h2::first-letter { text-transform: uppercase; }
-  img { display: block; width: 100%; max-height: 42dvh; margin-bottom: 16px; border-radius: var(--rayon); background: var(--surface-2); object-fit: contain; }
+  header .bouton-icone { width: 44px; height: 44px; margin-right: -10px; color: var(--texte); }
+  .photo { display: block; width: 100%; min-height: 0; margin-bottom: 20px; padding: 0; overflow: hidden; border-radius: var(--rayon-l); background: var(--surface-3); }
+  img { display: block; width: 100%; height: 264px; object-fit: cover; }
+  .entiere img { height: auto; }
   .message-erreur { margin: 12px 0 0; }
-  .bouton-danger { width: 100%; min-height: 48px; margin-top: 10px; }
+  .supprimer { width: 56px; height: 56px; padding: 0; border-radius: 18px; background: var(--surface-3); }
 </style>

@@ -5,7 +5,7 @@
 
 <a class="bouton-icone" href="/changements" aria-label={compteur.nonVus ? `Changements, ${compteur.nonVus} non vus` : 'Changements'}>
   <span>
-    <Icone nom="cloche" taille={22} />
+    <Icone nom="cloche" taille={23} epaisseur={1.8} />
     {#if compteur.nonVus}<b class="chiffre">{compteur.nonVus}</b>{/if}
   </span>
 </a>
@@ -21,7 +21,7 @@
     padding: 0 5px;
     border-radius: 999px;
     border: 2px solid var(--fond);
-    background: var(--maintenant);
+    background: var(--accent-plein);
     color: #fff;
     font-size: 10px;
     font-weight: 800;

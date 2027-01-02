@@ -34,10 +34,11 @@
     margin: 0 auto;
     padding: 2px 6px 2px 16px;
     border-radius: var(--rayon);
-    background: var(--surface-3);
+    background: var(--texte);
+    color: var(--surface);
     box-shadow: var(--ombre);
     font-size: 14px;
   }
   span { padding: 8px 0; overflow-wrap: anywhere; }
-  button { min-height: 48px; background: transparent; color: var(--accent); }
+  button { min-height: 48px; background: transparent; color: #f3b9a2; }
 </style>

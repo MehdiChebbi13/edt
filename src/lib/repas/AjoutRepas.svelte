@@ -84,20 +84,20 @@
   {#if saisie}
     <SaisieRepas valeurs={saisie} libelle="Ajouter" onenvoyer={envoyer} bind:occupe={envoi} />
   {:else}
-    <button class="rangee ecrire" disabled={!!enCours} onclick={() => saisir('')}><Icone nom="crayon" />Saisir un autre repas</button>
+    <button class="bouton-principal ecrire" disabled={!!enCours} onclick={() => saisir('')}><Icone nom="crayon" taille={21} />Saisir un autre repas</button>
     {#if habituels === null}
       <p class="vide">Chargement…</p>
     {:else if habituels.length}
       <h3 class="section-titre">Repas habituels</h3>
-      <ul>
+      <ul class="carte">
         {#each habituels as h (h.name)}
           <li>
             <button class="rangee" disabled={!!enCours} onclick={() => choisir(h)}>
               <span class="texte">
                 <strong>{h.name}</strong>
-                <span class="chiffre">{#if enCours === h.name}Enregistrement…{:else if incomplet(h)}Calories à saisir{:else}{h.kcal} kcal · P {h.protein_g} · G {h.carbs_g} · L {h.fat_g}{/if}</span>
+                <span class="detail chiffre">{#if enCours === h.name}Enregistrement…{:else if incomplet(h)}Calories à saisir{:else}<b>{h.kcal} kcal</b><span>P {h.protein_g}</span><span>G {h.carbs_g}</span><span>L {h.fat_g}</span>{/if}</span>
               </span>
-              <Icone nom={incomplet(h) ? 'crayon' : 'plus'} taille={20} />
+              <span class="plus"><Icone nom={incomplet(h) ? 'crayon' : 'plus'} taille={22} epaisseur={incomplet(h) ? 2 : 2.4} /></span>
             </button>
           </li>
         {/each}
@@ -107,16 +107,20 @@
 </div>
 
 <style>
-  header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
-  h2 { font-size: 22px; font-weight: 800; }
-  .jour { margin: 2px 0 0; font-size: 14px; color: var(--accent); }
+  header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+  h2 { font-size: 26px; font-weight: 700; letter-spacing: -0.015em; }
+  header .bouton-icone { width: 44px; height: 44px; margin-right: -10px; color: var(--texte); }
+  .jour { margin: 2px 0 0; font-size: 15px; color: var(--accent); }
   .jour::first-letter { text-transform: uppercase; }
-  ul { display: flex; flex-direction: column; gap: 8px; margin: 0; padding: 0; list-style: none; }
-  .rangee { justify-content: flex-start; gap: 12px; width: 100%; min-height: 58px; padding: 8px 16px; border-radius: var(--rayon); text-align: left; }
-  .rangee :global(svg) { color: var(--accent); }
-  .ecrire { min-height: 52px; background: transparent; box-shadow: inset 0 0 0 1px var(--bordure-forte); }
-  .texte { flex: 1; min-width: 0; display: flex; flex-direction: column; }
-  .texte strong { overflow-wrap: anywhere; }
+  .ecrire { width: 100%; min-height: 56px; gap: 10px; border-radius: 18px; font-size: 17px; }
+  ul { margin: 0; padding: 2px 10px 2px 18px; list-style: none; }
+  li + li { border-top: 1px solid var(--surface-2); }
+  .rangee { justify-content: flex-start; gap: 12px; width: 100%; min-height: 71px; padding: 8px 0; border-radius: 0; background: none; text-align: left; }
+  .rangee:disabled { opacity: 0.6; }
+  .texte { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+  .texte strong { font-size: 16px; font-weight: 600; line-height: 20px; overflow-wrap: anywhere; }
   .texte strong::first-letter { text-transform: uppercase; }
-  .texte span { font-size: 13px; font-weight: 400; color: var(--texte-2); }
+  .detail { display: flex; flex-wrap: wrap; gap: 0 11px; white-space: nowrap; font-size: 14px; font-weight: 400; line-height: 18px; color: var(--texte-3); }
+  .detail b { font-weight: 600; color: var(--texte); }
+  .plus { display: grid; place-items: center; flex: 0 0 44px; height: 44px; border-radius: 15px; background: var(--accent-doux); color: var(--accent); }
 </style>

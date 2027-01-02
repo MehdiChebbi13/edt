@@ -3,7 +3,7 @@
   import Icone from '#lib/ui/Icone.svelte'
   import { glisser } from '#lib/ui/glisser.js'
 
-  const NUANCIER = ['#2f80ed', '#7c5cf0', '#e05297', '#e5484d', '#f08c2e', '#e2b714', '#30a46c', '#12a5a5']
+  const NUANCIER = ['#4a8a80', '#6f9a4d', '#e9b44c', '#d97757', '#8a3b20', '#c0647f', '#8f6aa8', '#4f7ea8']
 
   let { valeurs, onenregistrer, onsupprimer, onclose } = $props()
 
@@ -96,7 +96,7 @@
 
 <style>
   header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
-  h2 { font-size: 22px; font-weight: 800; }
+  h2 { font-size: 26px; font-weight: 700; }
   .genre { margin-bottom: 14px; }
   .aide { margin: -6px 0 14px; font-size: 13px; color: var(--texte-3); }
   .champ { margin-bottom: 14px; }
@@ -113,17 +113,17 @@
     min-height: 0;
     padding: 0;
     border-radius: 50%;
-    box-shadow: inset 0 0 0 1px #ffffff26;
+    box-shadow: inset 0 0 0 1px #2a231c1f;
   }
   .nuance.choisie { box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--texte); }
   .nuance.perso {
     display: grid;
     place-items: center;
     overflow: hidden;
-    background: conic-gradient(#f87171, #fbbf24, #4ade80, #60a5fa, #a78bfa, #f472b6, #f87171);
+    background: conic-gradient(#d97757, #e9b44c, #6f9a4d, #4a8a80, #4f7ea8, #8f6aa8, #d97757);
     cursor: pointer;
   }
   .nuance.perso input { width: 100%; height: 100%; min-height: 0; padding: 0; border: 0; opacity: 0; cursor: pointer; }
-  .enregistrer { width: 100%; min-height: 50px; margin-top: 6px; font-size: 16px; }
-  .supprimer { width: 100%; min-height: 46px; margin-top: 10px; }
+  .enregistrer { width: 100%; min-height: 56px; margin-top: 6px; border-radius: 18px; font-size: 17px; }
+  .supprimer { width: 100%; min-height: 48px; margin-top: 10px; }
 </style>

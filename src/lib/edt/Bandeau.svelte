@@ -1,6 +1,6 @@
 <script>
   import { onMount } from 'svelte'
-  import { cleJour, formaterHeure } from './dates.js'
+  import { cleJour, formaterDuree, formaterHeure } from './dates.js'
   import { salleCourte } from './salle.js'
 
   let { cours, onselect } = $props()
@@ -15,13 +15,6 @@
   let duJour = $derived(cours.filter(c => !c.estEntreprise && cleJour(c.debut) === cleJour(maintenant)).toSorted((a, b) => a.debut - b.debut))
   let enCours = $derived(duJour.find(c => c.debut <= maintenant && c.fin > maintenant))
   let ensuite = $derived(duJour.find(c => c.debut > maintenant))
-
-  function duree(ms) {
-    const minutes = Math.max(1, Math.round(ms / 60000))
-    if (minutes < 60) return `${minutes} min`
-    const reste = minutes % 60
-    return `${Math.floor(minutes / 60)} h${reste ? ` ${String(reste).padStart(2, '0')}` : ''}`
-  }
 </script>
 
 {#snippet ligne(c, actuel)}
@@ -30,9 +23,9 @@
     <span class="texte">
       <span class="quand">
         {#if actuel}
-          <span class="direct"></span>En cours · fin {formaterHeure(c.fin)} <span class="reste">dans {duree(c.fin - maintenant)}</span>
+          <span class="direct"></span>En cours, fin {formaterHeure(c.fin)} <span class="reste">dans {formaterDuree(c.fin - maintenant)}</span>
         {:else}
-          Ensuite · {formaterHeure(c.debut)} <span class="reste">dans {duree(c.debut - maintenant)}</span>
+          Ensuite, {formaterHeure(c.debut)} <span class="reste">dans {formaterDuree(c.debut - maintenant)}</span>
         {/if}
       </span>
       <strong>{c.matiereAffichee}</strong>
@@ -55,7 +48,7 @@
     margin: 6px 0 2px;
     overflow: hidden;
     border-radius: var(--rayon);
-    background: var(--surface);
+    background: var(--surface-3);
   }
   .ligne {
     display: flex;
@@ -69,23 +62,21 @@
     font-weight: 400;
     text-align: left;
   }
-  .ligne + .ligne { border-top: 1px solid var(--bordure); }
+  .ligne + .ligne { border-top: 1px solid #d6c7ac; }
   .barre { align-self: stretch; width: 4px; border-radius: 2px; background: var(--couleur); }
   .texte { flex: 1; min-width: 0; display: flex; flex-direction: column; }
   .quand {
     display: flex;
     align-items: center;
     gap: 6px;
-    font-size: 10.5px;
-    font-weight: 700;
+    font-size: 13px;
+    font-weight: 600;
     line-height: 1.3;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
     color: var(--texte-3);
   }
-  .actuel .quand { color: var(--maintenant); }
-  .reste { font-weight: 500; letter-spacing: 0; text-transform: none; color: var(--texte-2); }
-  .direct { width: 7px; height: 7px; border-radius: 50%; background: var(--maintenant); box-shadow: 0 0 0 3px #ff547033; }
+  .actuel .quand { color: var(--accent); }
+  .reste { font-weight: 500; color: var(--texte-2); }
+  .direct { width: 7px; height: 7px; border-radius: 50%; background: var(--maintenant); box-shadow: 0 0 0 3px #d9775740; }
   strong { overflow: hidden; font-size: 15px; font-weight: 650; line-height: 1.3; white-space: nowrap; text-overflow: ellipsis; }
   .ligne:not(.actuel) strong { font-size: 14px; font-weight: 550; color: var(--texte-2); }
   .salle {
@@ -97,5 +88,6 @@
     font-weight: 700;
     font-variant-numeric: tabular-nums;
   }
-  .ligne:not(.actuel) .salle { background: var(--surface-2); color: var(--texte-2); font-size: 13px; font-weight: 600; }
+  .actuel .salle { background: var(--texte); color: var(--surface); }
+  .ligne:not(.actuel) .salle { background: none; color: var(--texte-2); font-size: 13px; font-weight: 600; }
 </style>

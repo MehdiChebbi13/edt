@@ -1,6 +1,6 @@
 <script>
   import { goto, invalidate } from '$app/navigation'
-  import Bilan from '#lib/repas/Bilan.svelte'
+  import BilanLarge from '#lib/repas/BilanLarge.svelte'
   import FicheRepas from '#lib/repas/FicheRepas.svelte'
   import Semaine from '#lib/repas/Semaine.svelte'
   import { decalerJour, libelleJour } from '#lib/repas/calculs.js'
@@ -45,28 +45,29 @@
     ontouchcancel={() => (toucher = null)}
   >
     <header class="titre-page">
-      <h1>{libelleJour(jour.date, jour.today)}</h1>
-      <span class="fleches">
-        <button class="bouton-icone" onclick={() => aller(decalerJour(jour.date, -1))} aria-label="Jour précédent"><Icone nom="gauche" /></button>
-        <button class="bouton-icone" onclick={() => aller(decalerJour(jour.date, 1))} disabled={surAujourdhui} aria-label="Jour suivant"><Icone nom="droite" /></button>
-      </span>
+      <h1>Repas</h1>
+      <div class="pilule-jour">
+        <button onclick={() => aller(decalerJour(jour.date, -1))} aria-label="Jour précédent"><Icone nom="gauche" epaisseur={2.2} /></button>
+        <span aria-live="polite">{libelleJour(jour.date, jour.today)}</span>
+        <button onclick={() => aller(decalerJour(jour.date, 1))} disabled={surAujourdhui} aria-label="Jour suivant"><Icone nom="droite" epaisseur={2.2} /></button>
+      </div>
     </header>
 
-    <section class="carte bloc"><Bilan {jour} /></section>
+    <BilanLarge {jour} />
 
     {#if jour.meals.length}
-      <ul>
+      <ul class="carte">
         {#each jour.meals as repas (repas.n)}
           <li>
-            <button class="carte repas" onclick={() => (ouvert = { repas, date: jour.date })}>
+            <button class="repas" onclick={() => (ouvert = { repas, date: jour.date })}>
               {#if repas.photo && !sansPhoto[repas.photo]}
                 <img src="/api/repas/photos/{repas.photo}" alt="" onerror={() => (sansPhoto[repas.photo] = true)} />
               {:else}
-                <span class="image"><Icone nom="couverts" taille={22} epaisseur={1.8} /></span>
+                <span class="image"><Icone nom="couverts" taille={26} epaisseur={1.8} /></span>
               {/if}
               <span class="texte">
                 <strong>{repas.name}</strong>
-                <span class="chiffre">{repas.time ? `${repas.time} · ` : ''}P {repas.protein_g ?? '—'} · G {repas.carbs_g ?? '—'} · L {repas.fat_g ?? '—'}</span>
+                <span class="detail chiffre">{#if repas.time}<span>{repas.time}</span>{/if}<span>P {repas.protein_g ?? '—'}</span><span>G {repas.carbs_g ?? '—'}</span><span>L {repas.fat_g ?? '—'}</span></span>
               </span>
               <span class="kcal chiffre"><b>{repas.kcal ?? '—'}</b> kcal</span>
             </button>
@@ -78,10 +79,7 @@
     {/if}
   </div>
 
-  <h2 class="section-titre">7 jours</h2>
-  <section class="carte bloc">
-    <Semaine jours={data.repas.tendance} cible={jour.targets.kcal} choisi={jour.date} aujourdhui={jour.today} onjour={aller} />
-  </section>
+  <Semaine jours={data.repas.tendance} cible={jour.targets.kcal} choisi={jour.date} aujourdhui={jour.today} onjour={aller} />
 {/if}
 
 {#if ouvert}
@@ -89,22 +87,21 @@
 {/if}
 
 <style>
-  h1::first-letter { text-transform: uppercase; }
-  .fleches { display: flex; margin-right: -8px; }
-  .fleches button { width: 48px; height: 48px; }
-  .fleches button:disabled { opacity: 0.3; }
-  .bloc { padding: 16px; }
-  ul { display: flex; flex-direction: column; gap: 8px; margin: 12px 0 0; padding: 0; list-style: none; }
-  .repas { justify-content: flex-start; gap: 12px; width: 100%; min-height: 72px; padding: 8px 14px 8px 8px; font-weight: 400; text-align: left; }
-  img, .image { flex: 0 0 56px; width: 56px; height: 56px; border-radius: 10px; background: var(--surface-2); object-fit: cover; }
-  .image { display: grid; place-items: center; color: var(--texte-3); }
-  .texte { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
-  .texte strong { overflow-wrap: anywhere; line-height: 1.25; }
+  .pilule-jour { min-width: 0; }
+  .pilule-jour span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  .pilule-jour span::first-letter { text-transform: uppercase; }
+  ul { margin: 0; padding: 4px 14px; list-style: none; }
+  li + li { border-top: 1px solid var(--surface-2); }
+  .repas { justify-content: flex-start; gap: 14px; width: 100%; min-height: 80px; padding: 12px 0; border-radius: 0; background: none; font-weight: 400; text-align: left; }
+  img, .image { flex: 0 0 56px; width: 56px; height: 56px; border-radius: 16px; background: #f3e3d3; object-fit: cover; }
+  .image { display: grid; place-items: center; color: var(--accent); }
+  .texte { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 5px; }
+  .texte strong { font-size: 16px; font-weight: 600; line-height: 20px; overflow-wrap: anywhere; }
   .texte strong::first-letter { text-transform: uppercase; }
-  .texte span { font-size: 13px; color: var(--texte-2); }
-  .kcal { font-size: 12px; color: var(--texte-2); white-space: nowrap; }
-  .kcal b { font-size: 17px; color: var(--texte); }
-  .vide { display: flex; flex-direction: column; align-items: center; gap: 10px; margin: 12px 0 0; }
+  .detail { display: flex; flex-wrap: wrap; gap: 0 min(11px, 2.5vw); white-space: nowrap; font-size: 14px; line-height: 18px; color: var(--texte-3); }
+  .kcal { display: flex; flex-direction: column; font-size: 13px; line-height: 16px; text-align: right; color: var(--texte-3); }
+  .kcal b { font-family: var(--police-titre); font-size: 20px; line-height: 23px; color: var(--texte); }
+  .vide { display: flex; flex-direction: column; align-items: center; gap: 10px; margin: 0; }
   .vide p { margin: 0; }
   .vide button { min-height: 48px; }
 </style>

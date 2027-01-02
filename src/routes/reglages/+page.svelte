@@ -126,21 +126,21 @@
     justify-content: space-between;
     gap: 12px;
     min-height: 56px;
-    padding: 8px 14px;
-    font-size: 15px;
+    padding: 8px 18px;
+    font-size: 16px;
   }
   .rangee + .rangee { border-top: 1px solid var(--bordure); }
   .rangee > span { display: flex; flex-direction: column; min-width: 0; }
-  .rangee small { font-size: 12px; color: var(--texte-3); }
-  .rangee input { width: 96px; min-height: 40px; padding: 6px 12px; text-align: right; background: var(--surface-3); border-color: transparent; font-weight: 600; }
+  .rangee small { font-size: 14px; color: var(--texte-3); }
+  .rangee input { width: 96px; min-height: 44px; padding: 6px 12px; text-align: right; border-radius: 12px; background: var(--surface-2); border-color: transparent; font-weight: 600; }
   .rangee input[inputmode='numeric'] { width: 140px; }
-  .enregistrer { width: 100%; min-height: 48px; margin-top: 12px; }
+  .enregistrer { width: 100%; min-height: 56px; border-radius: 18px; font-size: 17px; margin-top: 12px; }
   .enregistrer.succes:disabled { color: var(--succes); }
   .matiere { padding: 8px 6px 8px 12px; }
   .matiere + .matiere { border-top: 1px solid var(--bordure); }
   .matiere.fusionnee { opacity: 0.6; }
   .rangee-matiere { display: flex; gap: 12px; align-items: center; }
-  .pastille { position: relative; flex-shrink: 0; width: 32px; height: 32px; overflow: hidden; border-radius: 50%; box-shadow: inset 0 0 0 1px #ffffff26; cursor: pointer; }
+  .pastille { position: relative; flex-shrink: 0; width: 32px; height: 32px; overflow: hidden; border-radius: 50%; box-shadow: inset 0 0 0 1px #2a231c1f; cursor: pointer; }
   .pastille input { position: absolute; inset: 0; width: 100%; height: 100%; min-height: 0; padding: 0; border: 0; opacity: 0; cursor: pointer; }
   .noms { flex: 1; min-width: 0; display: flex; flex-direction: column; }
   .nom { min-height: 36px; padding: 4px 8px; margin-left: -8px; border-color: transparent; background: transparent; font-size: 15px; font-weight: 600; }

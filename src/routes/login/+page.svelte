@@ -55,8 +55,8 @@
   .connexion { display: grid; place-items: center; min-height: 80dvh; }
   form { display: flex; flex-direction: column; gap: 12px; width: 100%; max-width: 360px; padding: 28px 20px; text-align: center; }
   img { align-self: center; border-radius: 18px; box-shadow: var(--ombre); }
-  h1 { font-size: 28px; font-weight: 800; }
-  .info { margin: -4px 0 8px; color: var(--texte-3); font-size: 14px; }
-  button { min-height: 48px; font-size: 16px; }
+  h1 { font-size: 32px; font-weight: 700; }
+  .info { margin: -4px 0 8px; color: var(--texte-3); font-size: 15px; }
+  button { min-height: 56px; border-radius: 18px; font-size: 17px; }
   .erreur { margin: 0; color: var(--danger); font-size: 14px; }
 </style>

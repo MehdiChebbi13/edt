@@ -87,12 +87,12 @@
 
   function mesurer(c) {
     const hauteur = (heureDecimale(c.fin) - Math.max(heureDecimale(c.debut), heureMin)) * hauteurHeure - 2
-    const ligne = jours >= 7 ? 12 : jours >= 5 ? 13.2 : jours === 1 ? 18.75 : 15.6
+    const ligne = jours >= 7 ? 12 : jours >= 5 ? 14 : jours === 1 ? 19 : 16
     const badges = c.partiel || c.changement || c.memo ? 16 : 0
-    const salle = c.salle ? (jours === 1 ? 22 : jours >= 5 ? 16 : 18) : 0
+    const salle = c.salle ? (jours === 1 ? 20 : jours >= 7 ? 12 : jours >= 5 ? 14 : 17) : 0
     const horaire = jours < 5 && hauteur >= 66 ? (jours === 1 ? 18 : 15) : 0
-    const avecSalle = hauteur - 7 - badges - horaire - salle >= ligne
-    const dispo = hauteur - 7 - badges - horaire - (avecSalle ? salle : 0)
+    const avecSalle = hauteur - 9 - badges - horaire - salle >= ligne
+    const dispo = hauteur - 9 - badges - horaire - (avecSalle ? salle : 0)
     return {
       enLigne: hauteur < 32,
       lignes: Math.max(1, Math.floor(dispo / ligne)),
@@ -173,56 +173,52 @@
     display: grid;
     grid-template-columns: repeat(var(--colonnes), minmax(0, 1fr));
     grid-template-rows: var(--entete) calc(var(--heures) * var(--h));
-    gap: 0 3px;
+    gap: 0 4px;
   }
   .entete {
     position: sticky;
     top: 0;
     z-index: 3;
     display: flex;
-    flex-direction: column;
-    align-items: center;
+    align-items: baseline;
     justify-content: center;
-    gap: 2px;
+    gap: 5px;
+    line-height: 28px;
     background: var(--fond);
-    box-shadow: 0 0 0 3px var(--fond);
+    box-shadow: 0 0 0 4px var(--fond);
   }
-  .nom-jour {
-    font-size: 11px;
-    font-weight: 600;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
-    color: var(--texte-3);
-  }
-  .numero {
-    display: grid;
-    place-items: center;
-    width: 30px;
-    height: 30px;
-    border-radius: 50%;
-    font-size: 16px;
-    font-weight: 650;
-  }
-  .entete.aujourdhui .nom-jour { color: var(--accent); }
-  .entete.aujourdhui .numero { background: var(--accent-plein); color: #fff; }
+  .nom-jour { font-size: 13px; color: var(--texte-3); }
+  .nom-jour::first-letter { text-transform: uppercase; }
+  .semaine .entete { gap: 2px; }
+  .semaine .nom-jour { font-size: min(11px, 2.7vw); }
+  .semaine .numero { font-size: min(17px, 4vw); }
+  .numero { font-family: var(--police-titre); font-size: 20px; font-weight: 700; }
+  .entete.aujourdhui span { color: var(--accent); }
   .jour {
     position: relative;
-    border-radius: var(--rayon-s);
-    background: repeating-linear-gradient(#ffffff0f 0 1px, transparent 1px var(--h));
+    border-radius: 10px;
     user-select: none;
     -webkit-user-select: none;
     -webkit-touch-callout: none;
   }
-  .jour.aujourdhui { background: repeating-linear-gradient(#ffffff12 0 1px, transparent 1px var(--h)), #a78bfa0d; }
-  .jour.conge { opacity: 0.35; }
+  /* Hour lines, continued over the gap between two days. */
+  .jour::before {
+    content: '';
+    position: absolute;
+    inset: 0 -4px 0 0;
+    background: repeating-linear-gradient(var(--bordure) 0 1px, transparent 1px var(--h));
+    pointer-events: none;
+  }
+  .jour.aujourdhui { background: #d977570f; }
+  .jour.conge { opacity: 0.45; }
   .journee { position: absolute; top: 0; left: 0; right: 0; z-index: 2; display: flex; flex-direction: column; gap: 2px; }
   .evenement-journee {
     display: block;
     min-height: 20px;
     padding: 2px 6px;
-    border-left: 3px solid var(--couleur);
-    border-radius: 4px;
-    background: color-mix(in srgb, var(--couleur) 40%, var(--fond));
+    border-radius: 7px;
+    background: color-mix(in srgb, var(--couleur) 34%, var(--surface));
+    color: color-mix(in srgb, var(--couleur) 30%, var(--texte));
     font-size: 11px;
     font-weight: 700;
     text-align: left;
@@ -235,107 +231,67 @@
     display: flex;
     flex-direction: column;
     align-items: stretch;
-    justify-content: flex-start;
+    justify-content: space-between;
     gap: 0;
     min-height: 0;
     overflow: hidden;
-    padding: 0;
-    border: 0;
-    border-left: 3px solid var(--couleur);
-    border-radius: 6px;
-    background: color-mix(in srgb, var(--couleur) 32%, var(--fond));
-    box-shadow: 0 0 0 1px var(--fond);
+    padding: 5px 3px 4px 6px;
+    border-radius: 10px;
+    background: color-mix(in srgb, var(--couleur) 30%, var(--surface));
+    color: color-mix(in srgb, var(--couleur) 30%, var(--texte));
     font-size: 12px;
     font-weight: 400;
-    line-height: 1.25;
     text-align: left;
   }
-  .cours:active { transform: none; filter: brightness(1.2); }
-  .contenu {
-    flex: 1;
-    min-height: 0;
-    display: flex;
-    flex-direction: column;
-    gap: 1px;
-    overflow: hidden;
-    padding: 4px 5px 2px;
-  }
+  .cours:active { transform: none; filter: brightness(0.96); }
+  .contenu { flex: 1; min-height: 0; display: flex; flex-direction: column; overflow: hidden; }
   .cours strong {
     display: -webkit-box;
     -webkit-box-orient: vertical;
     -webkit-line-clamp: var(--lignes);
     overflow: hidden;
-    font-size: 12.5px;
-    font-weight: 650;
-    line-height: 1.25;
-    color: var(--texte);
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 16px;
+    letter-spacing: -0.01em;
     -webkit-hyphens: auto;
     hyphens: auto;
     overflow-wrap: break-word;
   }
-  .horaire { font-size: 11px; color: color-mix(in srgb, var(--couleur) 25%, #fff); opacity: 0.9; }
-  .salle {
-    flex-shrink: 0;
-    padding: 2px 5px 3px;
-    background: #0000004d;
-    font-size: 11px;
-    font-weight: 700;
-    color: var(--texte);
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-  .cours.en-ligne { flex-direction: row; align-items: center; gap: 4px; padding: 0 4px; }
+  .horaire { font-size: 12px; line-height: 15px; }
+  .salle { flex-shrink: 0; overflow: hidden; font-size: 13px; font-weight: 700; line-height: 17px; white-space: nowrap; text-overflow: ellipsis; }
+  .cours.en-ligne { flex-direction: row; align-items: center; gap: 4px; padding: 0 5px; }
   .cours.en-ligne strong { -webkit-line-clamp: 1; flex: 1; min-width: 0; font-size: 11px; white-space: nowrap; text-overflow: ellipsis; display: block; }
-  .salle-ligne { flex-shrink: 0; font-size: 10px; font-weight: 700; color: var(--texte-2); }
-  .compacte .cours strong { font-size: 11px; line-height: 1.2; }
-  .compacte .contenu { padding: 3px 3px 1px; }
-  .compacte .salle { padding: 1px 3px 2px; font-size: 10.5px; }
-  .semaine .cours strong { font-size: 10px; }
-  .large .cours strong { font-size: 15px; }
-  .large .horaire { font-size: 13px; }
-  .large .salle { font-size: 13px; padding: 3px 8px 4px; }
-  .large .contenu { padding: 6px 8px 3px; }
-  .cours.entreprise {
-    align-items: center;
-    justify-content: flex-start;
-    padding-top: 10px;
-    border-left-color: #94a3b880;
-    background:
-      repeating-linear-gradient(135deg, #94a3b80d 0 6px, transparent 6px 12px),
-      #17161f;
-  }
-  .libelle-entreprise {
-    font-size: 11px;
-    font-weight: 700;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-    color: #cbd5e1b3;
-    white-space: nowrap;
-  }
-  .compacte .libelle-entreprise { writing-mode: vertical-rl; transform: rotate(180deg); font-size: 10.5px; }
-  .cours.partiel { box-shadow: 0 0 0 1px var(--fond), inset 0 0 0 2px var(--epreuve); }
+  .salle-ligne { flex-shrink: 0; font-size: 10px; font-weight: 700; }
+  .compacte .cours strong, .compacte .salle { font-size: 12px; line-height: 14px; }
+  .semaine .cours { padding: 4px 2px 3px 4px; }
+  .semaine .cours strong, .semaine .salle { font-size: 10px; line-height: 12px; }
+  .large .cours { padding: 7px 10px 6px; }
+  .large .cours strong { font-size: 16px; line-height: 19px; }
+  .large .horaire { font-size: 13px; line-height: 18px; }
+  .large .salle { font-size: 15px; line-height: 20px; }
+  .cours.entreprise { background: #e6dac5; color: var(--texte-2); }
+  .libelle-entreprise { overflow: hidden; font-size: min(12px, 3vw); font-weight: 600; line-height: 14px; letter-spacing: -0.02em; }
+  .semaine .libelle-entreprise { font-size: min(10px, 2.4vw); }
+  .cours.partiel { box-shadow: inset 0 0 0 2px var(--epreuve); }
   .badges { display: flex; flex-wrap: wrap; gap: 2px; margin-bottom: 2px; }
   .badge {
     padding: 0 4px;
     border-radius: 4px;
-    font-size: 9px;
-    font-weight: 800;
-    letter-spacing: 0.03em;
-    line-height: 1.6;
-    text-transform: uppercase;
-    color: #111;
+    background: var(--surface);
+    color: var(--texte);
+    font-size: 10px;
+    font-weight: 700;
+    line-height: 14px;
   }
-  .badge.epreuve { background: var(--epreuve); }
-  .badge.jaune { background: var(--alerte); }
-  .badge.memo { background: #e9e4fb; }
+  .badge.epreuve { background: color-mix(in srgb, var(--epreuve) 75%, var(--texte)); color: #fff; }
+  .badge.jaune { background: var(--alerte-doux); color: #573c06; }
   .maintenant {
     position: absolute;
     left: -4px;
     right: 0;
     height: 2px;
     background: var(--maintenant);
-    box-shadow: 0 0 6px #ff547080;
     pointer-events: none;
     z-index: 2;
   }

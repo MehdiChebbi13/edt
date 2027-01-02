@@ -6,8 +6,11 @@
   let repere = $derived(cible ? hauteur(cible, jours, cible) : null)
 </script>
 
+<div class="tete">
+  <h2>7 derniers jours</h2>
+  {#if repere}<span class="legende"><i></i>Objectif {cible} kcal</span>{/if}
+</div>
 <div class="semaine" style="--repere:{repere}">
-  {#if repere}<span class="repere"></span>{/if}
   {#each jours as j (j.date)}
     <button class:choisi={j.date === choisi} onclick={() => onjour(j.date)} aria-current={j.date === choisi ? 'date' : undefined} aria-label="{libelleJour(j.date, aujourdhui)}, {j.kcal === null ? 'rien de noté' : `${j.kcal} kcal`}">
       <span class="zone">
@@ -16,19 +19,21 @@
       <span class="initiale">{initiale(j.date)}</span>
     </button>
   {/each}
+  {#if repere}<span class="repere"></span>{/if}
 </div>
-{#if repere}<p class="legende"><span></span>Objectif {cible} kcal</p>{/if}
 
 <style>
-  .semaine { --haut: 92px; position: relative; display: flex; gap: 4px; }
-  .repere { position: absolute; left: 0; right: 0; top: calc(8px + var(--haut) * (1 - var(--repere))); border-top: 1px dashed var(--texte-3); pointer-events: none; }
-  button { flex: 1; flex-direction: column; gap: 6px; min-width: 0; min-height: 0; padding: 8px 0 4px; background: transparent; }
-  .zone { display: flex; align-items: flex-end; justify-content: center; width: 100%; height: var(--haut); }
-  .barre { width: 62%; max-width: 34px; min-height: 3px; border-radius: 5px 5px 2px 2px; background: var(--bordure-forte); }
-  .choisi .barre { background: var(--accent); }
-  .rien { width: 5px; height: 5px; border-radius: 50%; background: var(--bordure-forte); }
-  .initiale { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; font-size: 13px; color: var(--texte-2); text-transform: uppercase; }
-  .choisi .initiale { background: var(--accent-doux); color: var(--accent); }
-  .legende { display: flex; gap: 8px; align-items: center; margin: 6px 4px 0; font-size: 12px; color: var(--texte-3); }
-  .legende span { width: 18px; border-top: 1px dashed var(--texte-3); }
+  .tete { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin: 24px 0 10px; }
+  h2 { font-size: 20px; font-weight: 600; white-space: nowrap; }
+  .legende { display: flex; gap: 8px; align-items: center; font-size: 14px; color: var(--texte-3); }
+  .legende i { width: 20px; border-top: 2px dashed var(--texte); }
+  .semaine { --haut: 168px; position: relative; display: flex; gap: 10px; }
+  .repere { position: absolute; left: 0; right: 0; top: calc(var(--haut) * (1 - var(--repere))); border-top: 1.5px dashed var(--texte); pointer-events: none; }
+  button { flex: 1; flex-direction: column; gap: 6px; min-width: 0; min-height: 0; padding: 0; border-radius: 9px; background: none; }
+  .zone { display: flex; align-items: flex-end; width: 100%; height: var(--haut); }
+  .barre { width: 100%; min-height: 6px; border-radius: 9px; background: #dccdb3; }
+  .choisi .barre { background: var(--orange); }
+  .rien { width: 6px; height: 6px; margin: 0 auto; border-radius: 50%; background: #c9b797; }
+  .initiale { font-size: 14px; font-weight: 500; line-height: 20px; text-transform: uppercase; color: var(--texte-3); }
+  .choisi .initiale { font-weight: 700; color: var(--accent); }
 </style>

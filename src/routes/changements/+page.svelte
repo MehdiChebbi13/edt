@@ -107,7 +107,7 @@
     gap: 12px;
     align-items: flex-start;
     margin-bottom: 8px;
-    padding: 12px 8px 12px 12px;
+    padding: 14px 10px 14px 16px;
   }
   .icone-type {
     display: grid;
@@ -121,7 +121,7 @@
   }
   .infos { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
   .entete { display: flex; justify-content: space-between; gap: 8px; }
-  .type { font-size: 11px; font-weight: 800; letter-spacing: 0.05em; text-transform: uppercase; color: var(--type); }
+  .type { font-size: 14px; font-weight: 700; color: var(--type); }
   .detecte { font-size: 12px; color: var(--texte-2); white-space: nowrap; }
   .matiere { font-size: 15px; font-weight: 700; }
   .jour { font-size: 13px; color: var(--texte-2); }

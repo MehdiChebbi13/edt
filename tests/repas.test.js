@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { decalerJour, differences, finTendance, hauteur, libelleJour, lireSaisie, part, reference } from '../src/lib/repas/calculs.js'
+import { decalerJour, differences, finTendance, hauteur, libelleJour, lireSaisie, part, reference, repartition } from '../src/lib/repas/calculs.js'
 
 test('moves a day across months and the clock change', () => {
   assert.equal(decalerJour('2027-01-01', -1), '2026-12-31')
@@ -44,4 +44,12 @@ test('only sends what changed', () => {
   assert.deepEqual(differences(repas, { ...repas }), {})
   assert.deepEqual(differences(repas, { ...repas, kcal: 450, time: null }), { kcal: 450, time: null })
   assert.deepEqual(reference(repas), { name: 'riz', time: '12:00', kcal: 500 })
+})
+
+test('splits the calories between the three macros', () => {
+  const parts = repartition({ kcal: 1000, protein_g: 50, carbs_g: 100, fat_g: 44.4444 }, 2000)
+  assert.deepEqual(parts.map(p => Math.round(p.part * 100)), [10, 20, 20])
+  assert.equal(Math.round(repartition({ kcal: 3000, protein_g: 50, carbs_g: 100, fat_g: 40 }, 2000).reduce((s, p) => s + p.part, 0) * 100), 100)
+  assert.deepEqual(repartition({ kcal: 500, protein_g: 0, carbs_g: 0, fat_g: 0 }, 2000), [])
+  assert.deepEqual(repartition({ kcal: 500, protein_g: 10, carbs_g: 0, fat_g: 0 }, null), [])
 })

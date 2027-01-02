@@ -157,7 +157,7 @@
       debut: `${deuxChiffres(Math.floor(minutes / 60))}:${deuxChiffres(minutes % 60)}`,
       fin: `${deuxChiffres(Math.floor(fin / 60))}:${deuxChiffres(fin % 60)}`,
       lieu: '',
-      couleur: '#2f80ed',
+      couleur: '#4a8a80',
       journee: false,
       repetition: 'aucune',
       jusqua: '',
@@ -215,9 +215,9 @@
     const format = date => date.toLocaleDateString('fr-FR', { month: 'long', ...(date.getFullYear() !== new Date().getFullYear() && { year: 'numeric' }) })
     if (vueMois) return format(moisAffiche)
     const fin = ajouterJours(debut, joursAffiches - 1)
+    const court = date => date.toLocaleDateString('fr-FR', { month: 'short' }).replace('.', '')
     if (format(debut) === format(fin)) return format(debut)
-    if (debut.getFullYear() === fin.getFullYear()) return `${debut.toLocaleDateString('fr-FR', { month: 'long' })} – ${format(fin)}`
-    return `${format(debut)} – ${format(fin)}`
+    return `${court(debut)}–${court(fin)}`
   })
   let derniereMaj = $derived(donnees.derniereMaj ? new Date(donnees.derniereMaj) : null)
 </script>
@@ -225,23 +225,23 @@
 <div class="page">
   <header class="barre">
     <div class="titre">
-      <h1>{mois}</h1>
+      <h1 class:long={mois.length > 7}>{mois}</h1>
       <p class="etat" class:erreur={donnees.erreur}>
         {#if etatSynchro.enCours}
           <span class="point actif"></span>Mise à jour…
         {:else if donnees.erreur}
           <Icone nom="attention" taille={13} />{donnees.erreur}
         {:else if derniereMaj}
-          <span class="point"></span>À jour · {estAujourdhui(derniereMaj) ? '' : `${derniereMaj.toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' })} `}{formaterHeure(derniereMaj)}
+          <span class="point"></span>À jour, {estAujourdhui(derniereMaj) ? '' : `${derniereMaj.toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' })} `}{formaterHeure(derniereMaj)}
         {/if}
       </p>
     </div>
-    <div class="navigation">
-      <button class="bouton-icone" onclick={() => glisserVers(-1)} aria-label="Précédent"><Icone nom="gauche" /></button>
-      <button class="aujourdhui" onclick={allerAujourdhui}>Aujourd'hui</button>
-      <button class="bouton-icone" onclick={() => glisserVers(1)} aria-label="Suivant"><Icone nom="droite" /></button>
-      <Cloche />
+    <div class="pilule-jour">
+      <button onclick={() => glisserVers(-1)} aria-label="Précédent"><Icone nom="gauche" epaisseur={2.2} /></button>
+      <button onclick={allerAujourdhui}>Aujourd'hui</button>
+      <button onclick={() => glisserVers(1)} aria-label="Suivant"><Icone nom="droite" epaisseur={2.2} /></button>
     </div>
+    <Cloche />
   </header>
 
   <div class="segmente vues" role="tablist" aria-label="Vue">
@@ -251,7 +251,7 @@
     <button role="tab" aria-selected={vueMois} class:actif={vueMois} onclick={afficherMois}>Mois</button>
   </div>
 
-  <Bandeau cours={donnees.cours} onselect={selectionner} />
+  <div class="bandeau"><Bandeau cours={donnees.cours} onselect={selectionner} /></div>
 
   {#if vueMois}
     <Mois cours={donnees.cours} conges={donnees.conges} mois={moisAffiche} onjour={ouvrirJour} onchanger={glisserVers} />
@@ -299,42 +299,19 @@
 {/if}
 
 <style>
-  .barre { display: flex; gap: 8px; align-items: center; min-height: 52px; }
+  .barre { display: flex; gap: 4px; align-items: center; min-height: 58px; padding: 0 0 0 12px; }
   .titre { flex: 1; min-width: 0; }
-  h1 {
-    overflow: hidden;
-    font-size: 22px;
-    font-weight: 800;
-    letter-spacing: -0.02em;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
+  h1 { overflow: hidden; font-size: clamp(22px, 7.6vw, 32px); font-weight: 700; letter-spacing: -0.02em; line-height: 36px; text-overflow: ellipsis; white-space: nowrap; }
+  h1.long { font-size: clamp(19px, 5.6vw, 32px); }
   h1::first-letter { text-transform: uppercase; }
-  .etat {
-    display: flex;
-    gap: 6px;
-    align-items: center;
-    margin: 2px 0 0;
-    overflow: hidden;
-    font-size: 12px;
-    color: var(--texte-3);
-    white-space: nowrap;
-    text-overflow: ellipsis;
-  }
+  .etat { display: flex; gap: 6px; align-items: center; margin: 2px 0 0; font-size: 14px; line-height: 18px; color: var(--texte-3); }
   .etat.erreur { color: var(--danger); }
-  .point { width: 6px; height: 6px; border-radius: 50%; background: var(--succes); }
-  .point.actif { background: var(--alerte); animation: pulse 1s infinite alternate; }
+  .point { flex-shrink: 0; width: 8px; height: 8px; border-radius: 50%; background: #5e8a5a; }
+  .point.actif { background: var(--lipides); animation: pulse 1s infinite alternate; }
   @keyframes pulse { to { opacity: 0.3; } }
-  .navigation { display: flex; align-items: center; gap: 2px; }
-  .aujourdhui {
-    min-height: 34px;
-    padding: 0 12px;
-    border: 1px solid var(--bordure-forte);
-    border-radius: 999px;
-    background: transparent;
-    font-size: 13px;
-  }
-  .vues { margin: 6px 0 4px; }
+  .pilule-jour button[aria-label] { width: 38px; }
+  .vues { margin: 12px 12px 10px; }
+  .bandeau { margin: 0 12px 6px; }
   .page { display: flex; flex-direction: column; height: 100%; }
   .calendrier { flex: 1; min-height: 0; display: flex; align-items: flex-start; overflow-y: auto; }
   .vue { flex: 1; min-width: 0; overflow-x: clip; touch-action: pan-y; }

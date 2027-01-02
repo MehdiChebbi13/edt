@@ -43,6 +43,13 @@ export function formaterDate(date) {
   return new Date(date).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' })
 }
 
+export function formaterDuree(ms) {
+  const minutes = Math.max(1, Math.round(ms / 60000))
+  if (minutes < 60) return `${minutes} min`
+  const reste = minutes % 60
+  return `${Math.floor(minutes / 60)} h${reste ? ` ${String(reste).padStart(2, '0')}` : ''}`
+}
+
 export function estAujourdhui(date) {
   return cleJour(date) === cleJour(new Date())
 }

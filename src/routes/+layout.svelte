@@ -54,7 +54,7 @@
 {#snippet onglet(lien)}
   {@const actif = lien.pages.includes(page.url.pathname)}
   <a href={lien.href} class:actif aria-current={actif ? 'page' : undefined}>
-    <span class="pilule"><Icone nom={lien.icone} taille={22} epaisseur={actif ? 2.2 : 1.8} /></span>
+    <span class="pilule"><Icone nom={lien.icone} taille={25} epaisseur={actif ? 1.9 : 1.8} fond={actif ? '#f3cdbd' : 'none'} /></span>
     <span class="texte">{lien.texte}</span>
   </a>
 {/snippet}
@@ -69,7 +69,7 @@
     <Annonce />
     <nav aria-label="Navigation principale">
       {#each avant as lien}{@render onglet(lien)}{/each}
-      <button class="ajouter" onclick={ouvrirAjout} aria-label="Ajouter un repas"><Icone nom="plus" taille={26} epaisseur={2.4} /></button>
+      <button class="ajouter" onclick={ouvrirAjout} aria-label="Ajouter un repas"><Icone nom="plus" taille={28} epaisseur={2.6} /></button>
       {#each apres as lien}{@render onglet(lien)}{/each}
     </nav>
   {/if}
@@ -85,46 +85,40 @@
     flex: 1;
     min-height: 0;
     overflow-y: auto;
-    padding: calc(8px + env(safe-area-inset-top)) 12px calc(16px + env(safe-area-inset-bottom));
+    padding: calc(16px + env(safe-area-inset-top)) 20px calc(16px + env(safe-area-inset-bottom));
   }
-  .avec-nav main { padding-bottom: 16px; }
+  .avec-nav main { padding-bottom: 20px; }
+  .avec-nav main:not(.etroit) { padding-inline: 8px; }
   nav {
     flex-shrink: 0;
     display: grid;
     grid-template-columns: repeat(5, 1fr);
-    padding: 6px 4px calc(6px + env(safe-area-inset-bottom));
+    align-items: center;
+    padding: 8px 8px calc(8px + env(safe-area-inset-bottom));
     border-top: 1px solid var(--bordure);
-    background: color-mix(in srgb, var(--surface) 92%, transparent);
-    backdrop-filter: blur(12px);
+    background: var(--surface);
   }
   nav a {
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 3px;
-    min-height: 52px;
+    justify-content: center;
+    gap: 4px;
+    min-height: 56px;
     color: var(--texte-3);
     text-decoration: none;
   }
-  .pilule {
-    position: relative;
-    display: grid;
-    place-items: center;
-    width: 56px;
-    height: 30px;
-    border-radius: 999px;
-    transition: background var(--duree) var(--courbe);
-  }
-  .texte { font-size: 11px; font-weight: 600; letter-spacing: 0.01em; }
-  nav a.actif { color: var(--texte); }
-  nav a.actif .pilule { background: var(--accent-doux); color: var(--accent); }
+  .pilule { display: grid; }
+  .texte { font-size: min(13px, 3.3vw); font-weight: 500; line-height: 1.2; white-space: nowrap; }
+  nav a.actif { color: var(--accent); }
+  nav a.actif .texte { font-weight: 700; }
   .ajouter {
     justify-self: center;
-    width: 52px;
-    height: 52px;
+    width: 56px;
+    height: 56px;
     padding: 0;
-    border-radius: 50%;
-    background: var(--accent-plein);
+    border-radius: 20px;
+    background: var(--orange);
     color: #fff;
   }
   .chargement {

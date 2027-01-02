@@ -89,9 +89,9 @@
 </div>
 
 <style>
-  .vue-mois { flex: 1; min-height: 0; overflow-y: auto; padding-top: 6px; touch-action: pan-y; }
+  .vue-mois { flex: 1; min-height: 0; overflow-y: auto; padding: 6px 12px 0; touch-action: pan-y; }
   .grille { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
-  .nom-jour { padding-bottom: 4px; text-align: center; font-size: 11px; font-weight: 700; color: var(--texte-3); }
+  .nom-jour { padding-bottom: 4px; text-align: center; font-size: 13px; color: var(--texte-3); }
   .jour {
     position: relative;
     display: flex;
@@ -105,25 +105,24 @@
     background: transparent;
     font-weight: 500;
   }
-  .jour.ecole, .carre.ecole { background: #a78bfa33; }
-  .jour.entreprise, .carre.entreprise { background: repeating-linear-gradient(135deg, #94a3b826 0 4px, #94a3b80f 4px 8px); }
-  .jour.entreprise { box-shadow: inset 0 -3px 0 #94a3b899; }
+  .jour.ecole, .carre.ecole { background: var(--accent-doux); }
+  .jour.entreprise, .carre.entreprise { background: #e6dac5; }
   .jour.conge, .carre.conge { background: transparent; outline: 1px dashed var(--bordure-forte); outline-offset: -1px; }
   .jour.conge .numero { text-decoration: line-through; color: var(--texte-3); }
   .jour.hors-mois { opacity: 0.3; background: none; box-shadow: none; outline: none; }
   .jour.hors-mois .epreuves { visibility: hidden; }
   .jour.aujourdhui { box-shadow: inset 0 0 0 2px var(--accent); }
-  .numero { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; font-size: 14px; }
+  .numero { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 10px; font-size: 15px; }
   .jour.aujourdhui .numero { background: var(--accent-plein); color: #fff; font-weight: 700; }
   .epreuves { display: flex; flex-wrap: wrap; justify-content: center; gap: 3px; min-height: 7px; }
   .pastille { display: inline-block; width: 7px; height: 7px; border-radius: 50%; }
   .pastille.perso { border-radius: 2px; }
   .bilan { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 16px; }
-  .tuile { display: flex; flex-direction: column; gap: 2px; padding: 12px; border-radius: var(--rayon); background: var(--surface); }
-  .tuile strong { font-size: 24px; font-weight: 800; line-height: 1.1; }
-  .tuile span { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--texte-2); }
-  .conges { margin: 8px 4px 0; font-size: 12px; color: var(--texte-3); }
-  .legende { display: flex; flex-wrap: wrap; gap: 8px 14px; margin: 14px 4px 8px; font-size: 12px; color: var(--texte-3); }
+  .tuile { display: flex; flex-direction: column; gap: 2px; padding: 12px 14px; border-radius: var(--rayon); background: var(--surface); }
+  .tuile strong { font-family: var(--police-titre); font-size: 26px; font-weight: 700; line-height: 1.1; }
+  .tuile span { display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--texte-2); }
+  .conges { margin: 8px 4px 0; font-size: 13px; color: var(--texte-3); }
+  .legende { display: flex; flex-wrap: wrap; gap: 8px 14px; margin: 14px 4px 8px; font-size: 13px; color: var(--texte-3); }
   .legende span { display: flex; align-items: center; gap: 6px; }
   .carre { display: inline-block; width: 12px; height: 12px; border-radius: 3px; }
 </style>

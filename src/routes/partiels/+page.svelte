@@ -5,6 +5,8 @@
   import { NATURES } from '#lib/partiels/natures.js'
   import { formaterNombre, nomMatiere } from '#lib/notes/libelles.js'
   import Icone from '#lib/ui/Icone.svelte'
+  import Calendrier from '#lib/ui/Calendrier.svelte'
+  import Sablier from '#lib/ui/Sablier.svelte'
   import OngletsEtudes from '#lib/ui/OngletsEtudes.svelte'
 
   let { data } = $props()
@@ -127,10 +129,6 @@
 {/snippet}
 
 <OngletsEtudes />
-<header class="titre-page">
-  <h1>Examens</h1>
-</header>
-
 {#if prochaine}
   {@const jours = joursRestants(prochaine.debut)}
   <article class="carte prochaine {urgence(jours)}" style="--couleur:{prochaine.couleur};--nature:{NATURES[prochaine.nature].couleur}">
@@ -153,9 +151,9 @@
     {@render objectifDe(prochaine)}
   </article>
 {:else}
-  <div class="vide carte">
-    <Icone nom="sablier" taille={32} epaisseur={1.5} />
-    <p>Aucune épreuve à venir.</p>
+  <div class="aucune">
+    <Sablier />
+    <p><strong>Aucune épreuve à venir</strong>Choisis un type et une date pour en ajouter une.</p>
   </div>
 {/if}
 
@@ -182,15 +180,15 @@
 
 <h3 class="section-titre">Ajouter une épreuve</h3>
 <section class="carte ajout">
-  <div class="segmente natures">
+  <div class="natures">
     {#each Object.entries(NATURES) as [cle, { libelle, couleur }]}
-      <button class:actif={nature === cle} style="--nature:{couleur}" onclick={() => (nature = cle)}><span class="point"></span>{libelle}</button>
+      <button class:actif={nature === cle} style="--nature:{couleur}" aria-pressed={nature === cle} onclick={() => (nature = cle)}><span class="point"></span>{libelle}</button>
     {/each}
   </div>
-  <label class="champ">Date <input type="date" bind:value={date} /></label>
+  <Calendrier bind:valeur={date} />
 
   {#if date}
-    <p class="aide">Choisis le cours concerné :</p>
+    <p class="aide">{formaterDate(new Date(`${date}T12:00`))} : choisis le cours concerné.</p>
     {#each coursDuJour as c (c.uid)}
       <button class="choix-cours" style="--couleur:{c.couleur}" onclick={() => choisir(c)}>
         <span class="barre"></span>
@@ -219,16 +217,13 @@
         <button class="bouton-principal creer">Créer l'épreuve</button>
       </form>
     {/if}
+  {:else}
+    <button class="bouton-principal creer" disabled>Choisis une date</button>
   {/if}
 </section>
 
 <style>
-  .prochaine {
-    margin-bottom: 8px;
-    padding: 16px;
-    background: linear-gradient(150deg, #a78bfa24, var(--surface) 65%);
-    box-shadow: inset 0 0 0 1px #a78bfa2e, inset 4px 0 0 var(--couleur);
-  }
+  .prochaine { margin-bottom: 8px; padding: 16px 18px; background: var(--surface-3); }
   .haut { display: flex; gap: 16px; align-items: flex-start; }
   .compte {
     display: flex;
@@ -238,17 +233,17 @@
     min-width: 76px;
     padding: 10px 8px;
     border-radius: var(--rayon);
-    background: #0000004d;
+    background: var(--surface);
   }
-  .compte strong { font-size: 38px; font-weight: 800; line-height: 1; letter-spacing: -0.03em; }
+  .compte strong { font-family: var(--police-titre); font-size: 38px; font-weight: 700; line-height: 1; letter-spacing: -0.03em; }
   .compte strong.mot { font-size: 16px; line-height: 1.2; text-align: center; }
   .compte span { margin-top: 2px; font-size: 13px; font-weight: 600; color: var(--texte-2); }
-  .proche .compte strong, .dans.proche { color: var(--alerte); }
+  .proche .compte strong, .dans.proche { color: var(--accent); }
   .urgent .compte strong, .dans.urgent { color: var(--danger); }
   .infos { flex: 1; min-width: 0; }
-  .surtitre { display: block; margin-bottom: 6px; font-size: 11px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--accent); }
-  .nature { background: var(--nature); color: #111; }
-  h2 { margin: 6px 0 2px; font-size: 20px; font-weight: 800; letter-spacing: -0.01em; }
+  .surtitre { display: block; margin-bottom: 6px; font-size: 14px; font-weight: 600; color: var(--texte-2); }
+  .nature { background: color-mix(in srgb, var(--nature) 75%, var(--texte)); color: #fff; }
+  h2 { margin: 6px 0 2px; font-size: 21px; font-weight: 700; }
   .quand { margin: 0; font-size: 14px; font-weight: 600; color: var(--texte); }
   .quand::first-letter { text-transform: uppercase; }
   .details { display: flex; flex-wrap: wrap; gap: 4px 12px; margin: 2px 0 0; font-size: 14px; color: var(--texte-2); }
@@ -260,7 +255,7 @@
     margin-top: 12px;
     padding: 8px 4px 8px 12px;
     border-radius: var(--rayon-s);
-    background: #00000033;
+    background: var(--surface-2);
     color: var(--texte-3);
     font-size: 14px;
   }
@@ -280,8 +275,8 @@
   .auto { flex: 1; display: flex; gap: 6px; align-items: center; min-height: 44px; font-size: 13px; color: var(--texte-3); }
   .jour { display: flex; justify-content: space-between; gap: 8px; }
   .jour span:first-child::first-letter { text-transform: uppercase; }
-  .dans { text-transform: none; letter-spacing: 0; font-weight: 600; color: var(--texte-3); }
-  .epreuve { margin-bottom: 8px; padding: 12px; box-shadow: inset 3px 0 0 var(--couleur); }
+  .dans { font-family: inherit; font-size: 14px; color: var(--texte-3); }
+  .epreuve { margin-bottom: 8px; padding: 14px 16px; }
   .ligne-epreuve { display: flex; gap: 14px; align-items: flex-start; }
   .heures { display: flex; flex-direction: column; align-items: flex-end; min-width: 44px; padding-top: 1px; }
   .heures strong { font-size: 15px; }
@@ -291,12 +286,17 @@
   .nom { font-size: 15px; }
   .corps .salle { font-size: 13px; }
   .epreuve .objectif { margin-top: 10px; }
-  .vide { display: flex; flex-direction: column; align-items: center; gap: 8px; }
-  .vide p { margin: 0; }
+  .prochaine .objectif { background: var(--surface); }
+  .aucune { display: flex; gap: 16px; align-items: center; padding: 16px 18px; border-radius: var(--rayon-l); background: var(--surface-3); }
+  .aucune p { margin: 0; font-size: 15px; line-height: 20px; color: var(--texte-2); }
+  .aucune strong { display: block; margin-bottom: 2px; font-size: 17px; line-height: 22px; color: var(--texte); }
   .ajout { display: flex; flex-direction: column; gap: 12px; padding: 14px; }
-  .natures button { gap: 8px; }
-  .natures .point { width: 8px; height: 8px; border-radius: 50%; background: var(--nature); }
-  .aide { margin: 0; font-size: 13px; color: var(--texte-3); }
+  .natures { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .natures button { gap: 8px; min-height: 44px; padding: 0; border-radius: 14px; background: none; font-size: 15px; color: var(--texte-2); }
+  .natures .actif { background: var(--accent-doux); color: var(--texte); }
+  .natures .point { width: 10px; height: 10px; border-radius: 3px; background: var(--nature); }
+  .aide { margin: 0; font-size: 14px; color: var(--texte-3); }
+  .aide::first-letter { text-transform: uppercase; }
   .choix-cours {
     display: flex;
     gap: 12px;
@@ -315,5 +315,5 @@
   form { display: flex; flex-direction: column; gap: 12px; }
   .ligne { display: flex; gap: 12px; }
   .ligne input { width: 100%; }
-  .creer { min-height: 48px; }
+  .creer { width: 100%; min-height: 52px; border-radius: 18px; font-size: 16px; }
 </style>

@@ -3,9 +3,17 @@ import db from '#lib/server/db.js'
 db.exec('CREATE TABLE IF NOT EXISTS matieres (cle TEXT PRIMARY KEY, nom TEXT, couleur TEXT, fusion_vers TEXT)')
 
 const PALETTE = [
+  '#d97757', '#4a8a80', '#e9b44c', '#8f6aa8', '#6f9a4d', '#c0647f',
+  '#4f7ea8', '#8a3b20', '#a3873a', '#607d8b', '#4f8a5b', '#5a63a8'
+]
+
+// Colours given to subjects by the former dark theme: each one becomes its counterpart above.
+const ANCIENNE_PALETTE = [
   '#d64545', '#2f80ed', '#27ae60', '#9b51e0', '#e67e22', '#16a5a5',
   '#d6458f', '#b8a01e', '#8d6e63', '#607d8b', '#7cb342', '#3949ab'
 ]
+const remplacer = db.prepare('UPDATE matieres SET couleur = ? WHERE couleur = ?')
+db.transaction(() => ANCIENNE_PALETTE.forEach((ancienne, i) => remplacer.run(PALETTE[i], ancienne)))()
 
 function couleurTeinte(teinte) {
   const s = 0.5

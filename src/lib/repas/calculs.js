@@ -1,7 +1,7 @@
 export const MACROS = [
-  { cle: 'protein_g', libelle: 'Protéines' },
-  { cle: 'carbs_g', libelle: 'Glucides' },
-  { cle: 'fat_g', libelle: 'Lipides' }
+  { cle: 'protein_g', libelle: 'Protéines', couleur: 'var(--proteines)', kcalParGramme: 4 },
+  { cle: 'carbs_g', libelle: 'Glucides', couleur: 'var(--glucides)', kcalParGramme: 4 },
+  { cle: 'fat_g', libelle: 'Lipides', couleur: 'var(--lipides)', kcalParGramme: 9 }
 ]
 
 const NOMBRES = ['kcal', ...MACROS.map(m => m.cle)]
@@ -24,6 +24,15 @@ export const initiale = jour => midi(jour).toLocaleDateString('fr-FR', { weekday
 export const finTendance = (jour, aujourdhui) => (jour >= decalerJour(aujourdhui, -6) ? aujourdhui : jour)
 
 export const part = (valeur, cible) => (cible ? Math.min(1, valeur / cible) : null)
+
+// Share of the calorie target brought by each macro. Together they fill as much as the calories do.
+export function repartition(totaux, cible) {
+  const apports = MACROS.map(m => totaux[m.cle] * m.kcalParGramme)
+  const somme = apports.reduce((a, b) => a + b, 0)
+  const remplie = part(totaux.kcal, cible)
+  if (!somme || !remplie) return []
+  return MACROS.map((m, i) => ({ ...m, part: (apports[i] / somme) * remplie }))
+}
 
 export function hauteur(kcal, jours, cible) {
   if (kcal === null) return null

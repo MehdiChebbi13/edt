@@ -17,7 +17,7 @@
 <div class="fond-modal" onclick={onclose} role="presentation" transition:fade={{ duration: 150 }}></div>
 <div
   class="feuille"
-  style="--couleur:{cours.estEntreprise ? '#94a3b8' : cours.couleur}"
+  style="--couleur:{cours.estEntreprise ? '#a89a84' : cours.couleur}"
   use:glisser={onclose}
   role="dialog"
   aria-modal="true"
@@ -105,8 +105,8 @@
   .titre { flex: 1; min-width: 0; }
   .etiquettes { display: flex; gap: 6px; margin-bottom: 6px; }
   .type { background: var(--surface-3); color: var(--texte-2); }
-  .epreuve { background: var(--epreuve); color: #111; }
-  h2 { font-size: 22px; font-weight: 800; letter-spacing: -0.01em; }
+  .epreuve { background: color-mix(in srgb, var(--epreuve) 75%, var(--texte)); color: #fff; }
+  h2 { font-size: 24px; font-weight: 700; letter-spacing: -0.015em; }
   .changement {
     display: flex;
     gap: 8px;
@@ -114,8 +114,8 @@
     margin: 0 0 12px;
     padding: 10px 12px;
     border-radius: var(--rayon-s);
-    background: #fbbf241a;
-    color: var(--alerte);
+    background: var(--alerte-doux);
+    color: #573c06;
     font-weight: 600;
   }
   .infos { display: flex; flex-direction: column; gap: 14px; margin: 0 0 18px; padding: 0 0 18px; list-style: none; border-bottom: 1px solid var(--bordure); }
@@ -126,10 +126,10 @@
   .puces { flex-direction: row !important; flex-wrap: wrap; gap: 6px; }
   .puce { padding: 3px 10px; border-radius: 999px; background: var(--surface-2); font-size: 12px; color: var(--texte-2); }
   .puce.plus { min-height: 0; font-weight: 700; color: var(--accent); }
-  .secondaire { font-size: 13px; color: var(--texte-3); }
-  .section { display: block; margin: 0 0 8px; font-size: 12px; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; color: var(--texte-3); }
+  .secondaire { font-size: 14px; color: var(--texte-3); }
+  .section { display: block; margin: 0 0 8px; font-size: 14px; font-weight: 600; color: var(--texte-3); }
   .bloc-memo { display: block; margin-bottom: 18px; }
-  textarea { width: 100%; resize: none; background: var(--surface-2); border-color: transparent; }
+  textarea { width: 100%; resize: none; background: var(--surface); }
   .natures { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
   .marquer { min-height: 44px; border: 1px solid var(--bordure-forte); background: transparent; color: var(--texte); }
   .marquer .point { width: 10px; height: 10px; border-radius: 50%; background: var(--couleur-n); }
@@ -142,8 +142,8 @@
     min-height: 44px;
     padding: 0 14px;
     border-radius: var(--rayon-s);
-    background: color-mix(in srgb, var(--couleur-n) 18%, transparent);
-    color: var(--couleur-n);
+    background: color-mix(in srgb, var(--couleur-n) 22%, var(--surface));
+    color: color-mix(in srgb, var(--couleur-n) 35%, var(--texte));
     font-weight: 700;
   }
   .actions button { min-height: 44px; }
