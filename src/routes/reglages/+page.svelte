@@ -46,7 +46,7 @@
 </script>
 
 <header class="titre-page">
-  <h1>Réglages</h1>
+  <span class="avec-retour"><a class="bouton-icone" href="/" aria-label="Retour à l'accueil"><Icone nom="gauche" /></a><h1>Réglages</h1></span>
 </header>
 
 <form onsubmit={enregistrer}>

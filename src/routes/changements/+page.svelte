@@ -78,7 +78,7 @@
 {/snippet}
 
 <header class="titre-page">
-  <h1>Changements</h1>
+  <span class="avec-retour"><a class="bouton-icone" href="/" aria-label="Retour à l'accueil"><Icone nom="gauche" /></a><h1>Changements</h1></span>
   {#if nonVus.length > 1}<button class="bouton-fantome" onclick={toutMarquerVu}><Icone nom="valider" taille={18} />Tout vu</button>{/if}
 </header>
 

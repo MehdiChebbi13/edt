@@ -8,6 +8,6 @@ export async function api(url, { methode = 'GET', corps } = {}) {
     location.href = '/login'
     throw new Error('Non authentifié')
   }
-  if (!reponse.ok) throw new Error(await reponse.text())
+  if (!reponse.ok) throw Object.assign(new Error(await reponse.text()), { status: reponse.status })
   return reponse.status === 204 ? null : reponse.json()
 }

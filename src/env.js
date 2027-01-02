@@ -8,6 +8,7 @@ export const variables = defineEnvVars({
   CAS_MOT_DE_PASSE: optionnelle,
   CHEMIN_BASE: optionnelle,
   CHEMIN_CHROMIUM: optionnelle,
+  CHEMIN_PONT: optionnelle,
   COOKIE_SECURE: optionnelle,
   FILIERE: optionnelle,
   MOT_DE_PASSE_HASH: optionnelle,

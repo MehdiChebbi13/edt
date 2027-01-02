@@ -5,6 +5,7 @@
   import { NATURES } from '#lib/partiels/natures.js'
   import { formaterNombre, nomMatiere } from '#lib/notes/libelles.js'
   import Icone from '#lib/ui/Icone.svelte'
+  import OngletsEtudes from '#lib/ui/OngletsEtudes.svelte'
 
   let { data } = $props()
 
@@ -125,6 +126,7 @@
   {/if}
 {/snippet}
 
+<OngletsEtudes />
 <header class="titre-page">
   <h1>Partiels</h1>
 </header>

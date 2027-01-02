@@ -5,6 +5,7 @@
   import { formaterNombre, nomMatiere, nomUe } from '#lib/notes/libelles.js'
   import { MINIMUM_MATIERE } from '#lib/notes/moyennes.js'
   import Icone from '#lib/ui/Icone.svelte'
+  import OngletsEtudes from '#lib/ui/OngletsEtudes.svelte'
 
   const ETATS = {
     validee: { libelle: 'Validée', resume: n => `${n} UE validée${n > 1 ? 's' : ''}`, ton: 'ok' },
@@ -72,6 +73,7 @@
   }
 </script>
 
+<OngletsEtudes />
 <header class="titre-page">
   <h1>Notes</h1>
   <button class="bouton-icone" onclick={actualiser} disabled={actualisation} aria-label="Actualiser depuis PRONOTE">

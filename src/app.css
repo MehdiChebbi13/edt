@@ -123,6 +123,8 @@ h1, h2, h3 { margin: 0; line-height: 1.2; }
   background: transparent;
   color: var(--texte-2);
 }
+a.bouton-icone { display: grid; place-items: center; height: 48px; width: 48px; flex-shrink: 0; }
+.avec-retour { display: flex; align-items: center; margin-left: -12px; }
 .bouton-icone:hover { background: var(--surface-2); }
 
 .segmente {
