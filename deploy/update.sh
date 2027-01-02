@@ -85,7 +85,17 @@ for _ in $(seq 20); do
   if curl -fsS --unix-socket "$BRIDGE/run/bridge.sock" http://bridge/days/today >/dev/null 2>&1; then ok=1; break; fi
   sleep 1
 done
-[ -n "$ok" ] || stop "the bridge does not answer (the app was not touched): sudo journalctl -u vault-bridge -n 30"
+if [ -z "$ok" ]; then
+  $SUDO journalctl -u vault-bridge -n 20 --no-pager || true
+  if [ -f "$BACKUP/vault_bridge.py" ]; then
+    cp "$BACKUP/vault_bridge.py" "$BRIDGE/vault_bridge.py"
+    $SUDO systemctl restart vault-bridge
+  else
+    rm "$BRIDGE/vault_bridge.py"
+    $SUDO systemctl disable -q --now vault-bridge
+  fi
+  stop "the new bridge does not answer. Nothing else was changed, the app runs as before"
+fi
 
 if ! $SUDO systemd-run --quiet --wait --pipe -p User="$(id -un)" -p ProtectSystem=strict -p ReadWritePaths="$HOME" \
   -p PrivateTmp=yes -p NoNewPrivileges=yes git -C "$VAULT" push --dry-run -q; then

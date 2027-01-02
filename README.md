@@ -43,6 +43,10 @@ The app runs on your machine. To open it elsewhere, the simplest option is [Tail
 
 In your phone's browser, **Add to Home Screen** installs it like an app.
 
+## Meals (optional)
+
+The Repas screen reads and writes an Obsidian vault through `bridge/vault_bridge.py`, a small service that answers on a private Unix socket. It needs a `vault-log` command in the vault. Without `CHEMIN_PONT`, the rest of the app works as before. `deploy/update.sh` installs the bridge and the app on a server.
+
 ## Other programs or schools
 
 - `FILIERE`: your program code as it appears in ADE (`SI4`, `MAM4`…).
