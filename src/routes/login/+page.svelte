@@ -32,7 +32,7 @@
 
 <div class="connexion">
   <form class="carte" onsubmit={connecter}>
-    <img src="/icones/icone-192.png" alt="" width="72" height="72" />
+    <img src="/icones/logo-192.png" alt="" width="72" height="72" />
     <h1>EDT</h1>
     {#if aDefinir}
       <p class="info">Première connexion : choisis le mot de passe de ton appli.</p>
