@@ -9,6 +9,8 @@
 
   let { data } = $props()
 
+  // The day of the meals: before 04:00 it is still the day before.
+  let date = $derived(data.repas.jour ? new Date(`${data.repas.jour.date}T12:00`) : new Date())
   let prochainCours = $derived(data.cours.filter(c => !c.estEntreprise && c.debut > Date.now()).toSorted((a, b) => a.debut - b.debut)[0])
   let coursAujourdhui = $derived(data.cours.some(c => !c.estEntreprise && cleJour(c.debut) === cleJour(new Date()) && c.fin > Date.now()))
   let epreuve = $derived(data.partiels.filter(p => p.fin >= Date.now()).toSorted((a, b) => a.debut - b.debut)[0])
@@ -18,7 +20,7 @@
 <header class="titre-page">
   <div>
     <h1>Aujourd'hui</h1>
-    <p class="date">{formaterDate(new Date())}</p>
+    <p class="date">{formaterDate(date)}</p>
   </div>
   <span class="actions">
     <Cloche />

@@ -2,12 +2,11 @@
   import { MACROS, lireSaisie } from './calculs.js'
   import Icone from '#lib/ui/Icone.svelte'
 
-  let { valeurs, libelle, onenvoyer } = $props()
+  let { valeurs, libelle, onenvoyer, occupe = $bindable(false) } = $props()
 
   const vide = { name: '', time: '', kcal: null, protein_g: null, carbs_g: null, fat_g: null }
   let f = $state({ ...vide, ...valeurs, time: valeurs.time ?? '' })
   let erreur = $state('')
-  let occupe = $state(false)
 
   async function envoyer(e) {
     e.preventDefault()

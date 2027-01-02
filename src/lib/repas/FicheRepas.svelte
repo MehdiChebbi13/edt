@@ -1,4 +1,5 @@
 <script>
+  import { onDestroy } from 'svelte'
   import { invalidate } from '$app/navigation'
   import { fade, fly } from 'svelte/transition'
   import Icone from '#lib/ui/Icone.svelte'
@@ -12,50 +13,57 @@
 
   let erreur = $state('')
   let occupe = $state(false)
+  let envoi = $state(false)
+  let parti = false
+  let bloque = $derived(occupe || envoi)
 
-  // Shown version is out of date: reload the day instead of letting the user insist.
-  async function perime(e) {
-    if (e.status !== 409) return false
-    annoncer(e.message)
-    await invalidate('app:repas')
+  onDestroy(() => (parti = true))
+
+  function fermer() {
+    if (bloque) return false
     onclose()
-    return true
   }
 
-  async function corriger(saisie) {
-    const changements = differences(repas, saisie)
+  async function executer(action) {
     try {
-      if (Object.keys(changements).length) await corrigerRepas(jour, repas, changements)
-      onclose()
+      await action()
     } catch (e) {
-      if (!(await perime(e))) throw e
+      // 409: the version shown is out of date, the day must be seen again before insisting.
+      if (e.status !== 409 && !parti) throw e
+      annoncer(e.message)
+      await invalidate('app:repas')
     }
+    if (!parti) onclose()
+  }
+
+  function corriger(saisie) {
+    const changements = differences(repas, saisie)
+    return executer(async () => Object.keys(changements).length && corrigerRepas(jour, repas, changements))
   }
 
   async function supprimer() {
-    if (occupe || !confirm(`Retirer « ${repas.name} » ?`)) return
+    if (bloque || !confirm(`Retirer « ${repas.name} » ?`)) return
     occupe = true
     try {
-      await supprimerRepas(jour, repas)
-      onclose()
+      await executer(() => supprimerRepas(jour, repas))
     } catch (e) {
-      if (!(await perime(e))) erreur = e.message
+      erreur = e.message
     }
     occupe = false
   }
 </script>
 
-<div class="fond-modal" onclick={onclose} role="presentation" transition:fade={{ duration: 150 }}></div>
-<div class="feuille" use:glisser={onclose} role="dialog" aria-modal="true" aria-label={repas.name} transition:fly={{ y: 300, duration: 220 }}>
+<div class="fond-modal" onclick={fermer} role="presentation" transition:fade={{ duration: 150 }}></div>
+<div class="feuille" use:glisser={fermer} role="dialog" aria-modal="true" aria-label={repas.name} transition:fly={{ y: 300, duration: 220 }}>
   <button type="button" class="poignee"></button>
   <header>
     <h2>{repas.name}</h2>
-    <button type="button" class="bouton-icone" onclick={onclose} aria-label="Fermer"><Icone nom="fermer" /></button>
+    <button type="button" class="bouton-icone" onclick={fermer} disabled={bloque} aria-label="Fermer"><Icone nom="fermer" /></button>
   </header>
   {#if repas.photo}<img src="/api/repas/photos/{repas.photo}" alt="Photo du repas" />{/if}
-  <SaisieRepas valeurs={repas} libelle="Enregistrer" onenvoyer={corriger} />
+  <SaisieRepas valeurs={repas} libelle="Enregistrer" onenvoyer={corriger} bind:occupe={envoi} />
   {#if erreur}<p class="message-erreur" role="alert"><Icone nom="attention" taille={18} />{erreur}</p>{/if}
-  <button class="bouton-danger" onclick={supprimer} disabled={occupe}><Icone nom="poubelle" taille={18} />{occupe ? 'Suppression…' : 'Retirer ce repas'}</button>
+  <button class="bouton-danger" onclick={supprimer} disabled={bloque}><Icone nom="poubelle" taille={18} />{occupe ? 'Suppression…' : 'Retirer ce repas'}</button>
 </div>
 
 <style>

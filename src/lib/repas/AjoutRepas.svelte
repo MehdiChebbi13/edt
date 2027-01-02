@@ -1,8 +1,9 @@
 <script>
-  import { onMount } from 'svelte'
+  import { onDestroy, onMount } from 'svelte'
   import { fade, fly } from 'svelte/transition'
   import { api } from '#lib/api.js'
   import Icone from '#lib/ui/Icone.svelte'
+  import { annoncer } from '#lib/ui/annonce.svelte.js'
   import { glisser } from '#lib/ui/glisser.js'
   import { ajouterRepas } from './actions.js'
   import { MACROS, libelleJour } from './calculs.js'
@@ -14,6 +15,28 @@
   let erreur = $state('')
   let enCours = $state(null)
   let saisie = $state(null)
+  let envoi = $state(false)
+  let parti = false
+  let bloque = $derived(!!enCours || envoi)
+
+  onDestroy(() => (parti = true))
+
+  // Closing during a save would hide its result.
+  function fermer() {
+    if (bloque) return false
+    onclose()
+  }
+
+  // Changing page also closes the sheet: a failure is then shown outside it.
+  async function ajouter(corps) {
+    try {
+      await ajouterRepas(jour, corps)
+    } catch (e) {
+      if (!parti) throw e
+      annoncer(e.message)
+    }
+    if (!parti) onclose()
+  }
 
   const incomplet = h => h.kcal === null || MACROS.some(m => h[m.cle] === null)
   const maintenant = () => new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })
@@ -35,35 +58,31 @@
     enCours = h.name
     erreur = ''
     try {
-      await ajouterRepas(jour, { pattern: h.name, ...(!jour && { time: 'now' }) })
-      onclose()
+      await ajouter({ pattern: h.name, ...(!jour && { time: 'now' }) })
     } catch (e) {
       erreur = e.message
     }
     enCours = null
   }
 
-  async function envoyer({ time, ...repas }) {
-    await ajouterRepas(jour, { ...repas, ...(time && { time }) })
-    onclose()
-  }
+  const envoyer = ({ time, ...repas }) => ajouter({ ...repas, ...(time && { time }) })
 </script>
 
-<div class="fond-modal" onclick={onclose} role="presentation" transition:fade={{ duration: 150 }}></div>
-<div class="feuille" use:glisser={onclose} role="dialog" aria-modal="true" aria-label="Ajouter un repas" transition:fly={{ y: 300, duration: 220 }}>
+<div class="fond-modal" onclick={fermer} role="presentation" transition:fade={{ duration: 150 }}></div>
+<div class="feuille" use:glisser={fermer} role="dialog" aria-modal="true" aria-label="Ajouter un repas" transition:fly={{ y: 300, duration: 220 }}>
   <button type="button" class="poignee"></button>
   <header>
     <div>
       <h2>Ajouter un repas</h2>
       {#if jour}<p class="jour">{libelleJour(jour, aujourdhui)}, sans heure</p>{/if}
     </div>
-    <button type="button" class="bouton-icone" onclick={onclose} aria-label="Fermer"><Icone nom="fermer" /></button>
+    <button type="button" class="bouton-icone" onclick={fermer} disabled={bloque} aria-label="Fermer"><Icone nom="fermer" /></button>
   </header>
 
   {#if erreur}<p class="message-erreur" role="alert"><Icone nom="attention" taille={18} />{erreur}</p>{/if}
 
   {#if saisie}
-    <SaisieRepas valeurs={saisie} libelle="Ajouter" onenvoyer={envoyer} />
+    <SaisieRepas valeurs={saisie} libelle="Ajouter" onenvoyer={envoyer} bind:occupe={envoi} />
   {:else}
     <button class="rangee ecrire" disabled={!!enCours} onclick={() => saisir('')}><Icone nom="crayon" />Saisir un autre repas</button>
     {#if habituels === null}

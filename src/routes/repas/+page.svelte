@@ -58,7 +58,7 @@
       <ul>
         {#each jour.meals as repas (repas.n)}
           <li>
-            <button class="carte repas" onclick={() => (ouvert = repas)}>
+            <button class="carte repas" onclick={() => (ouvert = { repas, date: jour.date })}>
               {#if repas.photo && !sansPhoto[repas.photo]}
                 <img src="/api/repas/photos/{repas.photo}" alt="" onerror={() => (sansPhoto[repas.photo] = true)} />
               {:else}
@@ -85,7 +85,7 @@
 {/if}
 
 {#if ouvert}
-  <FicheRepas repas={ouvert} jour={jour.date} onclose={() => (ouvert = null)} />
+  <FicheRepas repas={ouvert.repas} jour={ouvert.date} onclose={() => (ouvert = null)} />
 {/if}
 
 <style>

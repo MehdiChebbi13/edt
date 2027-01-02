@@ -56,7 +56,7 @@ export function glisser(noeud, onclose) {
     noeud.classList.remove('glisse')
     if (decalage > SEUIL_FERMETURE || (decalage > 24 && vitesse > 0.5)) {
       if (agrandie) poser(false)
-      else fermer()
+      else if (fermer() === false) poser(false)
     } else if (decalage < -SEUIL_AGRANDISSEMENT || (decalage < -16 && vitesse > 0.5)) {
       poser(true)
     } else {

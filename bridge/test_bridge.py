@@ -169,9 +169,9 @@ class Bridge(unittest.TestCase):
         self.assertIn("source: pattern", self.note("2027-01-06"))
 
     def test_add_a_typed_meal_on_a_past_day(self):
-        meal = {"name": '--kcal "x"\n riz', "kcal": 500, "protein_g": 20, "carbs_g": 80, "fat_g": 10}
+        meal = {"name": '--kcal "x"\n riz 👨\u200d🍳', "kcal": 500, "protein_g": 20, "carbs_g": 80, "fat_g": 10}
         status, r = self.ask("POST", "/days/2027-01-05/meals", meal)
-        self.assertEqual((status, r["n"], r["day"]["meals"][2]["name"]), (201, 3, '--kcal "x" riz'))
+        self.assertEqual((status, r["n"], r["day"]["meals"][2]["name"]), (201, 3, '--kcal "x" riz 👨\u200d🍳'))
         self.assertIsNone(r["day"]["meals"][2]["time"])
         self.assertEqual(self.note("2027-01-06"), "")
 
@@ -180,7 +180,7 @@ class Bridge(unittest.TestCase):
         before = self.note("2027-01-05")
         for bad in ({}, {**good, "name": " "}, {**good, "name": "x" * 201}, {**good, "kcal": -1}, {**good, "kcal": "500"},
                     {**good, "kcal": True}, {**good, "kcal": 1.5}, {**good, "fat_g": None}, {**good, "time": "25:00"},
-                    {**good, "time": "--set"}, {**good, "time": "now"}, {"pattern": "inconnu"}, {"pattern": "omelette"}):
+                    {**good, "time": "--set"}, {**good, "time": "now"}, {**good, "name": "caf\u007f"}, {**good, "name": "\ud800"}, {"pattern": "inconnu"}, {"pattern": "omelette"}):
             self.assertEqual(self.ask("POST", "/days/2027-01-05/meals", bad)[0], 422, bad)
         for raw, code in (("[]", 400), ("{", 400), ("x" * 20000, 413)):
             self.assertEqual(self.ask("POST", "/days/2027-01-05/meals", raw=raw)[0], code)

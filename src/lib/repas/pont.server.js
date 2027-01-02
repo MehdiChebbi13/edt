@@ -6,6 +6,11 @@ const PRIVE = { 'cache-control': 'private, no-store' }
 
 const refus = (status, message) => new Response(message, { status, headers: PRIVE })
 
+function traduire(raison) {
+  if (raison.includes('in the future')) return raison.includes('day') ? 'Ce jour est dans le futur' : 'Cette heure est dans le futur'
+  return 'Saisie refusée. Vérifie les valeurs et réessaie.'
+}
+
 // Sends a request to the bridge. Returns { donnees } or { refus } with the answer for the phone.
 export async function pont(chemin, options = {}) {
   if (!CHEMIN_PONT) return { refus: refus(503, "Le journal des repas n'est pas relié à ce serveur") }
@@ -18,8 +23,8 @@ export async function pont(chemin, options = {}) {
   if (reponse.status < 300) return { donnees: reponse.type === 'application/json' ? JSON.parse(reponse.corps) : reponse.corps, type: reponse.type }
   if (reponse.status === 409) return { refus: refus(409, 'Ce repas a changé entre-temps. La journée a été rechargée.') }
   if (reponse.status === 504) return { refus: refus(504, 'Réponse trop longue. Vérifie la journée avant de réessayer.') }
-  const { error } = JSON.parse(reponse.corps)
-  return { refus: refus(reponse.status, reponse.status < 500 ? `Refusé : ${error}` : `Le journal des repas a un problème : ${error}`) }
+  if (reponse.status < 500) return { refus: refus(reponse.status, traduire(JSON.parse(reponse.corps).error)) }
+  return { refus: refus(reponse.status, 'Le journal des repas a un problème avec cette journée') }
 }
 
 export async function relayer(chemin, options) {

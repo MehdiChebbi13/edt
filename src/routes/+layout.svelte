@@ -25,8 +25,10 @@
   let ajout = $state(null)
 
   function ouvrirAjout() {
-    const affiche = page.url.pathname === '/repas' ? page.data.repas?.jour : null
-    ajout = { jour: affiche && affiche.date !== affiche.today ? affiche.date : null, aujourdhui: affiche?.today }
+    const surRepas = page.url.pathname === '/repas'
+    const affiche = surRepas ? page.data.repas?.jour : null
+    const date = affiche?.date ?? (surRepas ? page.url.searchParams.get('date') : null)
+    ajout = { jour: date === affiche?.today ? null : date, aujourdhui: affiche?.today }
   }
 
   onMount(() => {

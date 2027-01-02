@@ -33,6 +33,8 @@ SCRIPT = os.path.join(VAULT, ".tools", "vault-log")
 MACROS = {"kcal": ("--kcal", 10000), "protein_g": ("--p", 1000), "carbs_g": ("--c", 1000), "fat_g": ("--f", 1000)}
 MEAL_KEYS = ["name", "time", *MACROS, "source", "photo"]
 PHOTO = re.compile(r"(\d{4})-\d{2}-\d{2}-\d{6}-[0-9a-f]{4}\.(jpg|png|webp)")
+# YAML refuses these: one of them in a name would make the whole note unreadable.
+UNREADABLE = re.compile("[\x00-\x1f\x7f-\x9f\ud800-\udfff\ufffe\uffff]")
 TYPES = {"jpg": "image/jpeg", "png": "image/png", "webp": "image/webp"}
 MAX_BODY = 16 * 1024
 TIMEOUT_S = 90
@@ -140,6 +142,8 @@ def text(body, key):
     v = " ".join(v.split())
     if len(v) > 200:
         raise Problem(422, f"{key} is too long")
+    if UNREADABLE.search(v):
+        raise Problem(422, f"{key} contains a character that can't be saved")
     return v
 
 
@@ -226,13 +230,11 @@ class Handler(http.server.BaseHTTPRequestHandler):
     def log_message(self, *a):  # meals stay out of the system log
         pass
 
-    def answer(self, status, body, kind="application/json", extra=()):
+    def answer(self, status, body, kind="application/json"):
         data = body if isinstance(body, bytes) else json.dumps(body, ensure_ascii=False).encode()
         self.send_response(status)
         self.send_header("content-type", kind)
         self.send_header("content-length", str(len(data)))
-        for k, v in extra:
-            self.send_header(k, v)
         self.end_headers()
         self.wfile.write(data)
 
@@ -254,8 +256,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
         if not m or not os.path.isfile(path):
             raise Problem(404, "no such photo")
         with open(path, "rb") as f:
-            self.answer(200, f.read(), TYPES[m.group(2)],
-                        [("cache-control", "private, max-age=31536000, immutable")])
+            self.answer(200, f.read(), TYPES[m.group(2)])
 
     def route(self):
         url = urlsplit(self.path)
